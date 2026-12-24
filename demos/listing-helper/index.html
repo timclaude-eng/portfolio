@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Listing Helper</title>
+<link rel="stylesheet" href="../../styles.css">
+<style>
+  .cols { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 32px; align-items: start; margin: 40px 0; }
+  .side { position: sticky; top: 20px; }
+  form { display: grid; gap: 18px; }
+  .pair { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 18px; }
+  .field { display: block; font-weight: 600; font-size: 16px; }
+  .field input, .field select, .field textarea { display: block; width: 100%; margin-top: 6px; padding: 10px 11px; font: 16px/1.4 var(--sans); color: var(--ink); background: var(--sheet); border: 1px solid #8a9a90; border-radius: 0; }
+  .field :focus-visible { outline: 3px solid var(--double); outline-offset: 1px; }
+  .checks { list-style: none; padding: 0; margin: 16px 0 0; }
+  .checks li { display: grid; grid-template-columns: 22px 1fr; gap: 10px; padding: 11px 0; border-top: 1px solid var(--rule); }
+  .checks .mark { width: 16px; height: 16px; margin-top: 5px; border: 2px solid var(--missing); }
+  .checks .ok .mark { background: var(--tracked); border-color: var(--tracked); }
+  .checks strong, .checks span { display: block; }
+  .checks span.ask { font-size: 15px; color: var(--soft); }
+  pre { white-space: pre-wrap; overflow-wrap: anywhere; font: 15px/1.6 var(--mono); margin: 0; }
+  @media (max-width: 760px) { .cols { grid-template-columns: minmax(0, 1fr); } .side { position: static; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top"><a href="../../index.html">timclaude-eng</a><span>First version</span></header>
+  <main>
+    <h1>What will buyers ask about your listing?</h1>
+    <p class="lead">Fill in what you know about the clothes you're selling. See what's missing, then get a prompt for ChatGPT or Claude to write the listing.</p>
+    <div class="actions">
+      <button class="button plain" type="button" id="example">Fill in an example</button>
+      <button class="button plain" type="button" id="clear">Clear the form</button>
+    </div>
+
+    <div class="cols">
+      <form id="form" autocomplete="off">
+        <div class="pair">
+          <label class="field">Item<input name="item" placeholder="Linen shirt"></label>
+          <label class="field">Type<select name="type"><option value="top">Top or jacket</option><option value="bottom">Trousers, shorts or skirt</option><option value="dress">Dress or jumpsuit</option></select></label>
+        </div>
+        <div class="pair">
+          <label class="field" data-measure="chest"><span></span><input name="chest" type="number" min="1" step="0.5" inputmode="decimal"></label>
+          <label class="field" data-measure="waist"><span></span><input name="waist" type="number" min="1" step="0.5" inputmode="decimal"></label>
+          <label class="field" data-measure="length"><span></span><input name="length" type="number" min="1" step="0.5" inputmode="decimal"></label>
+        </div>
+        <div class="pair">
+          <label class="field">Fabric<input name="fabric" placeholder="100% cotton"></label>
+          <label class="field">Fit<select name="fit"><option value="">Choose one</option><option>Loose</option><option>Regular</option><option>Tight</option></select></label>
+        </div>
+        <div class="pair">
+          <label class="field">Colours<input name="colours" placeholder="White, navy"></label>
+          <label class="field">Sizes<input name="sizes" placeholder="M, L"></label>
+        </div>
+        <div class="pair">
+          <label class="field">Condition<select name="condition"><option value="">Choose one</option><option value="new">New</option><option value="used">Used</option></select></label>
+          <label class="field" id="flaws">Flaws<input name="flaws" placeholder="Small mark on the cuff, or none"></label>
+        </div>
+        <div class="pair">
+          <label class="field">Delivery<input name="delivery" placeholder="2-3 days"></label>
+          <label class="field">Returns<input name="returns" placeholder="Within 7 days, or no returns"></label>
+        </div>
+        <label class="field">Brand, if any<input name="brand"></label>
+        <label class="field">Anything else buyers should know<textarea name="notes" rows="3"></textarea></label>
+      </form>
+
+      <section class="sheet side" style="margin:0" aria-labelledby="score">
+        <h2 id="score" aria-live="polite"></h2>
+        <ul class="checks" id="checks"></ul>
+      </section>
+    </div>
+
+    <section class="sheet">
+      <h2>Your prompt</h2>
+      <p class="soft">Copy this into ChatGPT or Claude. Check what it writes before you post it, because AI can still make mistakes.</p>
+      <pre id="prompt"></pre>
+      <div class="actions"><button class="button" type="button" id="copy">Copy prompt</button></div>
+      <p id="copied" role="status" style="margin:12px 0 0"></p>
+    </section>
+  </main>
+  <footer>Your answers are saved in this browser only. Nothing is uploaded. Built with Claude Code.</footer>
+</div>
+<script src="checks.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
