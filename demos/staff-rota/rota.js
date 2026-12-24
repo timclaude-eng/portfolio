@@ -15,13 +15,22 @@
 
   const empty = () => ({ staff: [], shifts: [], hours: DAYS.map(() => ({ open: "09:00", close: "18:00", closed: false })), nextId: 1 });
 
-  function addStaff(state, { name, maxHours }) {
+  function checkStaff(state, { name, maxHours }, ownId) {
     const clean = String(name || "").trim();
     if (!clean) throw new Error("Enter a name.");
-    if (state.staff.some((p) => p.name.toLowerCase() === clean.toLowerCase())) throw new Error(`${clean} is already on the list.`);
+    if (state.staff.some((p) => p.id !== ownId && p.name.toLowerCase() === clean.toLowerCase())) throw new Error(`${clean} is already on the list.`);
     const max = Number(maxHours);
     if (!(max > 0 && max <= 100)) throw new Error("Most hours a week must be between 1 and 100.");
-    return { ...state, staff: [...state.staff, { id: state.nextId, name: clean, maxHours: max }], nextId: state.nextId + 1 };
+    return { name: clean, maxHours: max };
+  }
+
+  const addStaff = (state, values) => ({ ...state, staff: [...state.staff, { id: state.nextId, ...checkStaff(state, values) }], nextId: state.nextId + 1 });
+
+  // Their shifts stay, because shifts point to the person's id and not their name.
+  function updateStaff(state, id, values) {
+    if (!state.staff.some((p) => p.id === id)) throw new Error("That person is no longer on the list.");
+    const next = checkStaff(state, values, id);
+    return { ...state, staff: state.staff.map((p) => (p.id === id ? { ...p, ...next } : p)) };
   }
 
   const removeStaff = (state, id) => ({ ...state, staff: state.staff.filter((p) => p.id !== id), shifts: state.shifts.filter((s) => s.staffId !== id) });
@@ -97,7 +106,7 @@
     return s;
   }
 
-  const api = { DAYS, addDays, mondayOf, empty, addStaff, removeStaff, addShift, updateShift, removeShift, setHours, week, copyWeek, sample };
+  const api = { DAYS, addDays, mondayOf, empty, addStaff, updateStaff, removeStaff, addShift, updateShift, removeShift, setHours, week, copyWeek, sample };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   else root.Rota = api;
 })(typeof window !== "undefined" ? window : globalThis);

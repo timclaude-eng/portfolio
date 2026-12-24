@@ -57,6 +57,15 @@ test("copies a week only into an empty one", () => {
   fails(() => R.copyWeek(s, MON, next), "already has shifts");
   fails(() => R.copyWeek(team(), MON, next), "no shifts last week");
 });
+test("a person can be renamed and given a new limit, and keeps their shifts", () => {
+  const s = shift(team(), 1, "09:00", "14:00");
+  const w = R.week(R.updateStaff(s, 1, { name: " Anna ", maxHours: "4" }), MON);
+  assert.deepEqual([w.totals[0].name, w.totals[0].hours, w.totals[0].over], ["Anna", 5, true]);
+  assert.equal(R.updateStaff(s, 1, { name: "ANA", maxHours: 10 }).staff[0].name, "ANA");
+  fails(() => R.updateStaff(s, 1, { name: "bo", maxHours: 10 }), "already on the list");
+  fails(() => R.updateStaff(s, 1, { name: "Ana", maxHours: "" }), "between 1 and 100");
+  fails(() => R.updateStaff(s, 9, { name: "Cy", maxHours: 10 }), "no longer on the list");
+});
 test("removing a person removes their shifts", () => {
   assert.equal(R.removeStaff(shift(team(), 1, "09:00", "12:00"), 1).shifts.length, 0);
 });

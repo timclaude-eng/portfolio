@@ -23,6 +23,7 @@
   .shiftbox .time:hover { text-decoration: underline; }
   .shiftbox.new { outline: 4px solid var(--double); outline-offset: 1px; }
   #shiftsection { margin-bottom: 0; } #weekbox { margin-top: 20px; }
+  #people { max-width: 620px; } #people li { align-items: center; } #people li > span { overflow-wrap: anywhere; } #people .buttons { flex-wrap: nowrap; }
   .hours { display: grid; gap: 10px; margin-top: 16px; }
   .hours div { display: grid; grid-template-columns: 110px 130px 130px auto; gap: 12px; align-items: center; }
   .hours input[type=time] { height: 42px; padding: 0 8px; font: 16px var(--sans); border: 1px solid #8a9a90; background: var(--sheet); color: var(--ink); min-width: 0; }
@@ -69,9 +70,10 @@
         <form class="fields" id="staff" style="grid-template-columns:2fr 1fr auto" novalidate>
           <label class="field">Name<input name="name" maxlength="40"></label>
           <label class="field">Most hours a week<input name="maxHours" type="number" min="1" max="100" step="0.5" inputmode="decimal" value="40"></label>
-          <button class="button">Add person</button>
+          <button class="button" id="staffsave">Add person</button>
         </form>
-        <div class="buttons" id="people" style="margin-top:16px"></div>
+        <button class="small-button" type="button" id="staffcancel" style="margin-top:12px" hidden>Cancel</button>
+        <ul class="log" id="people"></ul>
       </details>
       <details style="margin-top:20px">
         <summary>Opening hours</summary>
