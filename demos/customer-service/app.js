@@ -77,7 +77,7 @@
     $("headline").textContent = !items.length ? "Add your first enquiry" : late ? `${late} ${late === 1 ? "customer has" : "customers have"} waited over a day`
       : reply ? `${reply} ${reply === 1 ? "customer needs" : "customers need"} a reply` : "Everyone has a reply";
     $("lead").textContent = late && reply > late ? `${reply} need a reply in total. The longest wait is at the top.` : "";
-    $("noticetext").textContent = store.isSample ? "You're trying the app with sample customers." : "Or look around with sample customers first.";
+    $("noticetext").textContent = store.isSample ? "You're trying the app with sample customers. Changes to them reset when you refresh the page." : "Or look around with sample customers first.";
     $("switch").textContent = store.isSample ? "Start with an empty list" : "Show the sample";
     $("notice").hidden = !store.isSample && items.length > 0;
     $("listbox").hidden = !items.length && !store.canUndo;

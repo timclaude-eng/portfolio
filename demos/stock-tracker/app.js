@@ -52,7 +52,7 @@
     $("headline").textContent = !items.length ? "Add your first product" : order.length
       ? `${order.length} ${order.length === 1 ? "product needs" : "products need"} reordering` : "Nothing needs reordering";
     $("toorder").textContent = order.map((p) => `${p.name} (${p.quantity} left)`).join(", ");
-    $("noticetext").textContent = isSample ? "You're trying the app with sample data." : items.length ? "" : "Or look around with sample data first.";
+    $("noticetext").textContent = isSample ? "You're trying the app with sample data. Changes to it reset when you refresh the page." : items.length ? "" : "Or look around with sample data first.";
     $("switch").textContent = isSample ? "Start with my own stock" : "Show the sample";
     $("notice").hidden = !isSample && (items.length > 0 || state.history.length > 0);
 

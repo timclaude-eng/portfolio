@@ -14,24 +14,30 @@
     valid: (s) => Array.isArray(s.staff) && Array.isArray(s.shifts) && Array.isArray(s.hours) && s.hours.length === 7,
   });
   let monday = Rota.mondayOf(today);
+  let newShift = null; // the shift just added, so it can be pointed out
   const short = (date) => new Date(`${date}T00:00:00Z`).toLocaleDateString(undefined, { day: "numeric", month: "short", timeZone: "UTC" });
 
-  function apply(fn, done) {
+  // Messages show next to the part of the page being used, and only one shows at a time.
+  function say(text, box = $("message"), className = "") {
+    $("message").textContent = $("setupmessage").textContent = "";
+    box.className = className;
+    box.textContent = text;
+  }
+
+  function apply(fn, done, box) {
     try {
       const saved = store.change(fn);
-      $("message").className = "";
-      $("message").textContent = saved ? done : "This browser won't save your changes.";
+      say(saved ? done : "This browser won't save your changes.", box);
       render();
       return true;
     } catch (err) {
-      $("message").className = "error";
-      $("message").textContent = err.message;
+      say(err.message, box, "error");
       return false;
     }
   }
 
   function shiftBox(s, name, day) {
-    const box = el("div", undefined, "shiftbox");
+    const box = el("div", undefined, s.id === newShift ? "shiftbox new" : "shiftbox");
     const remove = el("button", "×");
     remove.type = "button";
     remove.setAttribute("aria-label", `Remove ${name}'s ${s.start} to ${s.end} shift on ${day}`);
@@ -50,7 +56,7 @@
     $("headline").textContent = !hasStaff ? "Add your staff to start" : !shiftCount ? "No shifts this week yet"
       : problems.length ? `${problems.length} ${problems.length === 1 ? "thing" : "things"} to fix this week` : "This week is covered";
     $("problems").replaceChildren(...problems.map((p) => el("li", p)));
-    $("noticetext").textContent = store.isSample ? "You're trying the app with a sample shop." : "Or look around the sample shop first.";
+    $("noticetext").textContent = store.isSample ? "You're trying the app with a sample shop. Changes to it reset when you refresh the page." : "Or look around the sample shop first.";
     $("switch").textContent = store.isSample ? "Start my own rota" : "Show the sample";
     $("notice").hidden = !store.isSample && hasStaff;
     $("weekbox").hidden = $("shiftsection").hidden = !hasStaff;
@@ -90,7 +96,7 @@
     $("people").replaceChildren(...totals.map((t) => {
       const b = el("button", `Remove ${t.name}`, "small-button");
       b.type = "button";
-      b.addEventListener("click", () => apply((s) => Rota.removeStaff(s, t.id), `${t.name} and all their shifts were removed. Use Undo to bring them back.`));
+      b.addEventListener("click", () => apply((s) => Rota.removeStaff(s, t.id), `${t.name} and all their shifts were removed. Use Undo to bring them back.`, $("setupmessage")));
       return b;
     }));
     $("hours").replaceChildren(...store.state.hours.map((h, i) => {
@@ -101,7 +107,7 @@
         x.setAttribute("aria-label", `${Rota.DAYS[i]} ${label}`);
         if (type === "time") { x.value = value || ""; x.disabled = h.closed; } else x.checked = h.closed;
         x.addEventListener("change", () => {
-          const ok = apply((s) => Rota.setHours(s, i, { open: open.value || h.open, close: close.value || h.close, closed: closed.checked }), `${Rota.DAYS[i]}'s hours saved.`);
+          const ok = apply((s) => Rota.setHours(s, i, { open: open.value || h.open, close: close.value || h.close, closed: closed.checked }), `${Rota.DAYS[i]}'s hours saved.`, $("setupmessage"));
           if (!ok) render(); // put the last good time back
         });
         return x;
@@ -119,25 +125,30 @@
   $("shift").addEventListener("submit", (e) => {
     e.preventDefault();
     const f = e.target.elements;
-    apply((s) => Rota.addShift(s, { staffId: Number(f.staffId.value), date: f.date.value, start: f.start.value, end: f.end.value }), "Shift added.");
+    const shift = { staffId: Number(f.staffId.value), date: f.date.value, start: f.start.value, end: f.end.value };
+    newShift = store.state.nextId;
+    const text = (select) => select.selectedOptions[0].textContent;
+    const added = apply((s) => Rota.addShift(s, shift), `Added: ${text(f.staffId)}, ${text(f.date)}, ${shift.start} to ${shift.end}.`);
+    if (added) document.querySelector(".shiftbox.new").scrollIntoView({ block: "nearest", inline: "center" });
+    newShift = null;
   });
   $("staff").addEventListener("submit", (e) => {
     e.preventDefault();
     const values = Object.fromEntries(new FormData(e.target));
-    if (apply((s) => Rota.addStaff(s, values), `${values.name.trim()} added.`)) {
+    if (apply((s) => Rota.addStaff(s, values), `${values.name.trim()} added.`, $("setupmessage"))) {
       e.target.reset();
       e.target.elements.namedItem("name").focus();
     }
   });
-  const move = (n) => { monday = Rota.addDays(monday, n); $("message").textContent = ""; render(); };
+  const move = (n) => { monday = Rota.addDays(monday, n); say(""); render(); };
   $("prev").addEventListener("click", () => move(-7));
   $("next").addEventListener("click", () => move(7));
   $("copy").addEventListener("click", () => apply((s) => Rota.copyWeek(s, Rota.addDays(monday, -7), monday), "Last week copied."));
-  $("undo").addEventListener("click", () => { store.undo(); $("message").className = ""; $("message").textContent = "Last change undone."; render(); });
+  $("undo").addEventListener("click", () => { store.undo(); say("Last change undone."); render(); });
   $("switch").addEventListener("click", () => {
     store.useSample(!store.isSample);
     monday = Rota.mondayOf(today);
-    $("message").textContent = "";
+    say("");
     render();
     if (!store.isSample) { $("staffbox").open = true; $("staff").elements.namedItem("name").focus(); }
   });

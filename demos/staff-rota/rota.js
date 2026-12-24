@@ -32,7 +32,7 @@
     if (!isTime(start) || !isTime(end)) throw new Error("Enter a start and finish time.");
     if (minutes(end) <= minutes(start)) throw new Error("The finish must be later than the start, on the same day.");
     const clash = state.shifts.find((s) => s.staffId === staffId && s.date === date && minutes(s.start) < minutes(end) && minutes(start) < minutes(s.end));
-    if (clash) throw new Error(`${person.name} already works ${clash.start} to ${clash.end} on ${DAYS[weekday(date)]}.`);
+    if (clash) throw new Error(`Not added. ${person.name} already works ${clash.start} to ${clash.end} on ${DAYS[weekday(date)]}.`);
     return { ...state, shifts: [...state.shifts, { id: state.nextId, staffId, date, start, end }], nextId: state.nextId + 1 };
   }
 
