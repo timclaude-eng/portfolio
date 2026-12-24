@@ -6,9 +6,17 @@ const ORIGINS = ["https://timclaude-eng.github.io", "http://localhost:8765"];
 const FIELDS = ["item", "type", "chest", "waist", "length", "fabric", "fit", "colours", "sizes", "condition", "flaws", "delivery", "returns", "brand", "notes"];
 const MAX_TITLE = 60;
 
+// Claims a buyer could complain about. They're only allowed if the seller used the same words.
+// Add to this list when you find another one.
+const CLAIMS = [
+  "good condition", "good used condition", "great condition", "excellent", "perfect", "pristine", "mint condition", "like new", "gently used", "barely worn",
+  "authentic", "genuine", "premium", "luxury", "designer", "high quality", "best",
+  "comfortable", "soft", "breathable", "lightweight", "durable", "waterproof",
+];
+
 const WRITER = `You write listings for online clothing shops.
 Use only the facts you are given. Never add or guess a detail, such as a material, size, feature, season or occasion.
-Mention every flaw honestly. Use short, plain sentences and no hype.
+Mention every flaw honestly. For condition, say only "new" or "used", never how good it is. Use short, plain sentences and no hype.
 The title is ${MAX_TITLE} characters or fewer. It names the item in full, plus the brand, colour, fabric and size when they are given.
 If there are several colours or sizes, the title names all of them or none of them.
 The description is 2 to 3 sentences, or 1 sentence if there are few facts. Never say that information is missing or not given.
@@ -61,6 +69,9 @@ async function write(ai, facts, problems) {
   return { title: draft.title.trim(), description: draft.description.trim() };
 }
 
+// Spaces out words so "soft" matches "soft cotton" but not "software", and "like-new" matches "like new".
+const plain = (s) => ` ${String(s).toLowerCase().replace(/[^\p{L}\p{N}]+/gu, " ").trim()} `;
+
 // Plain code checks what it can, because it is more reliable than AI. The AI checks the rest.
 async function review(ai, facts, draft, listing) {
   const problems = [];
@@ -72,9 +83,12 @@ async function review(ai, facts, draft, listing) {
   }
   for (const name of ["colours", "sizes"]) {
     const all = String(listing[name] || "").split(/[,;]/).map((v) => v.trim().toLowerCase()).filter(Boolean);
-    const words = ` ${draft.title.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, " ")} `;
-    const named = all.filter((v) => words.includes(` ${v.replace(/[^\p{L}\p{N}]+/gu, " ").trim()} `));
+    const named = all.filter((v) => plain(draft.title).includes(plain(v)));
     if (named.length && named.length < all.length) problems.push(`The title names only some of the ${name}`);
+  }
+  const said = plain(`${draft.title} ${draft.description}`);
+  for (const claim of CLAIMS) {
+    if (said.includes(plain(claim)) && !plain(facts).includes(plain(claim))) problems.push(`The seller didn't say "${claim}"`);
   }
   const answer = await ask(ai, CHECKER, `Facts:\n${facts}\n\nListing:\n${draft.title}\n${draft.description}`, REVIEW,
     (a) => a && Array.isArray(a.unsupported));

@@ -70,6 +70,21 @@ test("a title with only some colours or sizes is rewritten", async () => {
   const none = await createListing(fakeAi({ ...good, title: "Linen shirt" }, { unsupported: [] }), two);
   assert.equal(none.rewritten, false);
 });
+test("a claim the seller didn't make is caught even if the AI check misses it", async () => {
+  const claim = { ...good, description: "The shirt is used and in good condition." };
+  const fixed = await createListing(fakeAi(claim, { unsupported: [] }, good, { unsupported: [] }), shirt);
+  assert.equal(fixed.rewritten, true);
+  assert.deepEqual(fixed.warnings, []);
+  const stuck = await createListing(fakeAi(claim, { unsupported: [] }, claim, { unsupported: [] }), shirt);
+  assert.deepEqual(stuck.warnings, ['The seller didn\'t say "good condition"']);
+});
+test("the seller's own claims are allowed, and part-words don't count", async () => {
+  const mine = { ...good, description: "A like-new shirt in soft linen." };
+  const r = await createListing(fakeAi(mine, { unsupported: [] }), { ...shirt, notes: "Like new, very soft" });
+  assert.equal(r.rewritten, false);
+  const word = await createListing(fakeAi({ ...good, description: "A shirt with a software logo." }, { unsupported: [] }), shirt);
+  assert.equal(word.rewritten, false);
+});
 test("AI failures give a clear message", async () => {
   assert.equal((await send(JSON.stringify(shirt), { ai: fakeAi(new Error("limit"), new Error("limit")) })).status, 503);
   assert.equal((await send(JSON.stringify(shirt), { ai: fakeAi({ title: "" }, { title: "" }) })).status, 503);
