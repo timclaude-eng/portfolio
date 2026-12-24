@@ -70,7 +70,7 @@
     ].join("\n");
   }
 
-  const api = { MEASUREMENTS, check, buildPrompt };
+  const api = { MEASUREMENTS, check, facts, buildPrompt };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   else root.Listing = api;
 })(typeof window !== "undefined" ? window : globalThis);

@@ -28,7 +28,7 @@
   <header class="top"><a href="../../index.html">timclaude-eng</a><span>First version</span></header>
   <main>
     <h1>What will buyers ask about your listing?</h1>
-    <p class="lead">Fill in what you know about the clothes you're selling. See what's missing, then get a prompt for ChatGPT or Claude to write the listing.</p>
+    <p class="lead">Fill in what you know about the clothes you're selling. See what's missing, then get a listing that uses only your facts.</p>
     <div class="actions">
       <button class="button plain" type="button" id="example">Fill in an example</button>
       <button class="button plain" type="button" id="clear">Clear the form</button>
@@ -71,16 +71,26 @@
       </section>
     </div>
 
+    <section class="sheet" id="writer" hidden>
+      <h2>Your listing</h2>
+      <p class="soft">AI writes a draft, then checks it for details you didn't give. It can still miss things, so read it before you post it.</p>
+      <div class="actions"><button class="button" type="button" id="write">Write my listing</button><button class="button plain" type="button" id="copylisting" hidden>Copy listing</button></div>
+      <p id="status" role="status" style="margin:14px 0 0"></p>
+      <ul id="warnings" hidden></ul>
+      <pre id="result" style="margin-top:18px" hidden></pre>
+    </section>
+
     <section class="sheet">
-      <h2>Your prompt</h2>
+      <h2 id="prompttitle">Your prompt</h2>
       <p class="soft">Copy this into ChatGPT or Claude. Check what it writes before you post it, because AI can still make mistakes.</p>
       <pre id="prompt"></pre>
       <div class="actions"><button class="button" type="button" id="copy">Copy prompt</button></div>
       <p id="copied" role="status" style="margin:12px 0 0"></p>
     </section>
   </main>
-  <footer>Your answers are saved in this browser only. Nothing is uploaded. Built with Claude Code.</footer>
+  <footer><span id="privacy">Your answers are saved in this browser only. Nothing is uploaded.</span> Built with Claude Code.</footer>
 </div>
+<script src="config.js"></script>
 <script src="checks.js"></script>
 <script src="app.js"></script>
 </body>

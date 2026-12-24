@@ -21,7 +21,8 @@ section { margin: 56px 0; }
 .small { font-size: 15px; }
 .button { display: inline-block; font: 600 16px/1 var(--sans); padding: 13px 18px; border: 1px solid var(--ink); background: var(--ink); color: var(--sheet); text-decoration: none; cursor: pointer; }
 .button.plain { background: transparent; color: var(--ink); }
-.button:hover { background: var(--tracked); border-color: var(--tracked); color: var(--sheet); }
+.button:disabled { opacity: .5; cursor: default; }
+.button:hover:enabled, a.button:hover { background: var(--tracked); border-color: var(--tracked); color: var(--sheet); }
 .actions { display: flex; flex-wrap: wrap; gap: 12px; margin: 22px 0 0; }
 .grid { display: grid; grid-template-columns: repeat(25, 1fr); gap: 4px; margin: 26px 0 12px; }
 .grid i { aspect-ratio: 1; background: var(--tracked); }

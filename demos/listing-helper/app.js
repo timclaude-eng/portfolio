@@ -8,6 +8,9 @@
     sizes: "M", condition: "used", flaws: "", delivery: "2-3 days", returns: "Within 7 days", brand: "", notes: "Two chest pockets",
   };
 
+  let busy = false;
+  let written = false;
+
   const listing = () => Object.fromEntries(new FormData(form));
 
   function update() {
@@ -45,6 +48,8 @@
     }));
     $("prompt").textContent = Listing.buildPrompt(l);
     $("copied").textContent = "";
+    $("write").disabled = busy || !l.item.trim();
+    if (!busy) $("status").textContent = l.item.trim() ? (written ? "You've changed the details since this was written." : "") : "Add the item name first.";
     // Private browsing can block storage. The app still works, it just won't remember the draft.
     try { localStorage.setItem(KEY, JSON.stringify(l)); } catch (e) { /* not saved */ }
   }
@@ -61,17 +66,61 @@
 
   form.addEventListener("input", update);
   form.addEventListener("submit", (e) => e.preventDefault());
-  $("example").addEventListener("click", () => fill(EXAMPLE));
-  $("clear").addEventListener("click", () => fill({}));
-  $("copy").addEventListener("click", async () => {
+  $("example").addEventListener("click", () => { clearResult(); fill(EXAMPLE); });
+  $("clear").addEventListener("click", () => { clearResult(); fill({}); });
+  async function copy(source, message, success) {
     try {
-      await navigator.clipboard.writeText($("prompt").textContent);
-      $("copied").textContent = "Copied. Paste it into ChatGPT or Claude.";
+      await navigator.clipboard.writeText(source.textContent);
+      message.textContent = success;
     } catch (e) {
-      getSelection().selectAllChildren($("prompt"));
-      $("copied").textContent = "Couldn't copy automatically. The prompt is selected, so press Ctrl+C.";
+      getSelection().selectAllChildren(source);
+      message.textContent = "Couldn't copy automatically. The text is selected, so press Ctrl+C.";
     }
+  }
+  $("copy").addEventListener("click", () => copy($("prompt"), $("copied"), "Copied. Paste it into ChatGPT or Claude."));
+  $("copylisting").addEventListener("click", () => copy($("result"), $("status"), "Listing copied."));
+
+  function clearResult() {
+    written = false;
+    for (const id of ["result", "warnings", "copylisting"]) $(id).hidden = true;
+  }
+
+  $("write").addEventListener("click", async () => {
+    busy = true;
+    clearResult();
+    $("write").disabled = true;
+    $("status").textContent = "Writing and checking your listing...";
+    let message;
+    try {
+      const res = await fetch(window.LISTING_SERVER, {
+        method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(listing()),
+        signal: AbortSignal.timeout(60000),
+      });
+      const data = await res.json();
+      if (!res.ok) message = data.error;
+      else {
+        $("result").textContent = `${data.title}\n\n${data.description}\n\n${data.details.map((d) => `- ${d}`).join("\n")}`;
+        $("warnings").replaceChildren(...data.warnings.map((w) => { const li = document.createElement("li"); li.textContent = w; return li; }));
+        $("warnings").hidden = !data.warnings.length;
+        $("result").hidden = $("copylisting").hidden = false;
+        written = true;
+        message = data.warnings.length ? "Check these before you post:"
+          : data.rewritten ? "The first draft had a problem, so it was rewritten. The check found nothing wrong with this one."
+          : "The check found no made-up details.";
+      }
+    } catch (e) {
+      message = "Couldn't reach the AI. Check your connection, or use the prompt below.";
+    }
+    busy = false;
+    $("write").disabled = !listing().item.trim();
+    $("status").textContent = message;
   });
+
+  if (window.LISTING_SERVER) {
+    $("writer").hidden = false;
+    $("prompttitle").textContent = "Or use your own AI";
+    $("privacy").textContent = "Your answers are saved in this browser. They're sent to Cloudflare's AI only when you choose Write my listing.";
+  }
 
   let saved = {};
   try { saved = JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { /* start empty */ }
