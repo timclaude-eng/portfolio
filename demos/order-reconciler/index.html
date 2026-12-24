@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Order Reconciler</title>
+<link rel="stylesheet" href="../../styles.css">
+</head>
+<body>
+<div class="wrap">
+  <header class="top"><a href="../../index.html">timclaude-eng</a><a href="https://github.com/timclaude-eng/portfolio/tree/main/demos/order-reconciler">Code</a></header>
+  <main>
+    <h1>Which orders did tracking miss?</h1>
+    <p class="lead">You're looking at invented sample data. Add your own two CSV files to check a real store. They stay in your browser.</p>
+
+    <section>
+      <div class="files">
+        <label>Orders CSV<input type="file" id="orders" accept=".csv,text/csv"></label>
+        <label>Tracking events CSV<input type="file" id="events" accept=".csv,text/csv"></label>
+      </div>
+      <p class="small soft" style="margin-top:14px">Orders need an <code>order_id</code> or Shopify <code>Name</code> column. Events need <code>order_id</code> or <code>transaction_id</code>, and ideally <code>event_id</code>.</p>
+      <p id="message" role="status"></p>
+      <button class="button plain" id="reset" hidden>Back to sample data</button>
+    </section>
+
+    <div id="report">
+      <section class="sheet">
+        <h2 id="headline"></h2>
+        <div class="grid" id="grid" role="img"></div>
+        <div class="key"><span><i></i>Tracked once</span><span><i class="missing"></i>Missing</span><span><i class="duplicate"></i>Counted more than once</span></div>
+        <p class="small soft" id="gridnote" hidden></p>
+      </section>
+      <section><h2>How the numbers add up</h2><table class="sum" id="sum"></table><p class="small soft" id="values" style="margin-top:14px"></p></section>
+      <section><h2>Where to look first</h2><ul class="leads" id="leads"></ul></section>
+      <section>
+        <h2>Orders to check</h2>
+        <div class="scroll"><table class="rows"><thead><tr><th>Order</th><th>Problem</th><th>Order total</th><th>Tracked value</th><th>Payment</th><th>Consent</th></tr></thead><tbody id="rows"></tbody></table></div>
+        <div class="actions"><button class="button" id="download">Download this list</button></div>
+      </section>
+    </div>
+  </main>
+  <footer>Matches on order ID only. Export both files for the same dates and time zone, or orders near the edges will look missing.</footer>
+</div>
+<script src="reconcile.js"></script>
+<script src="sample-data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

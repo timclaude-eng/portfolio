@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>timclaude-eng | Portfolio</title>
+<meta name="description" content="Working tools for e-commerce, built with AI coding tools.">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div class="wrap">
+  <header class="top"><span>timclaude-eng</span><a href="https://github.com/timclaude-eng">GitHub</a></header>
+  <main>
+    <h1>I build working tools for e&#8209;commerce with AI.</h1>
+    <p class="lead">Everything here can be opened and tried, and the code is public.</p>
+
+    <section class="sheet">
+      <h2>Order Reconciler</h2>
+      <p>A store has 100 orders. Its tracking reports 87 conversions. The gap looks like 13, but duplicates are hiding part of it: 19 orders were never tracked.</p>
+      <div class="grid" id="grid" role="img" aria-label="100 sample orders: 76 tracked once, 19 missing, 5 counted twice"></div>
+      <div class="key"><span><i></i>Tracked once</span><span><i class="missing"></i>Missing</span><span><i class="duplicate"></i>Counted twice</span></div>
+      <div class="actions">
+        <a class="button" href="demos/order-reconciler/">Open the demo</a>
+        <a class="button plain" href="https://github.com/timclaude-eng/portfolio/tree/main/demos/order-reconciler">Read the code</a>
+      </div>
+      <div class="facts">
+        <div><h3>What it does</h3><p>Compares an order export with an event export, then lists missing orders, double counts, wrong values and events with no order.</p></div>
+        <div><h3>Where it points</h3><p>Shows which payment methods or consent choices lose far more orders than average, so you know what to check first.</p></div>
+        <div><h3>How it's built</h3><p>Plain JavaScript with automated tests. Files are read in the browser and never uploaded. Built with Claude Code, using invented sample data.</p></div>
+      </div>
+    </section>
+  </main>
+  <footer>Demo project, not client work.</footer>
+</div>
+<script src="demos/order-reconciler/reconcile.js"></script>
+<script src="demos/order-reconciler/sample-data.js"></script>
+<script>
+  const r = Reconcile.reconcile(Reconcile.readOrders(SampleData.orders), Reconcile.readEvents(SampleData.events));
+  for (const x of r.results) {
+    const cell = document.createElement("i");
+    cell.className = x.status;
+    document.getElementById("grid").append(cell);
+  }
+</script>
+</body>
+</html>
