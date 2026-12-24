@@ -2,6 +2,8 @@
   "name": "listing-helper",
   "main": "index.js",
   "compatibility_date": "2026-12-01",
+  "workers_dev": true,
+  "preview_urls": false,
   "ai": { "binding": "AI" },
   // About 5 listings a minute per visitor, so one person can't use up the free daily allowance quickly.
   "ratelimits": [
