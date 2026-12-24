@@ -42,10 +42,10 @@ footer { border-top: 1px solid var(--rule); padding: 24px 0 48px; margin-top: 64
 .sum td { padding: 7px 0; border-bottom: 1px solid var(--rule); }
 .sum td:last-child { text-align: right; }
 .sum tr:last-child td { font-weight: 700; border-bottom: 3px double var(--ink); }
-#stock { max-width: 620px; font-size: 16px; margin-top: 22px; }
-#stock td { padding-right: 16px; } #stock td:last-child { padding-right: 0; }
-#stock tr:last-child td { font-weight: 400; border-bottom: 1px solid var(--rule); }
-#stock .out td:last-child, #stock .low td:last-child { font-weight: 700; color: var(--missing); }
+.preview { max-width: 620px; font-size: 16px; margin-top: 22px; }
+.preview td { padding-right: 16px; } .preview td:last-child { padding-right: 0; }
+.preview tr:last-child td { font-weight: 400; border-bottom: 1px solid var(--rule); }
+.preview .alert td:last-child { font-weight: 700; color: var(--missing); }
 .draft { margin: 24px 0 12px; font-size: clamp(20px, 3vw, 26px); line-height: 1.35; }
 .draft del { color: var(--missing); text-decoration-thickness: 2px; }
 .scroll { overflow-x: auto; }

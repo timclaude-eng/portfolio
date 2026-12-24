@@ -18,6 +18,18 @@ The AI runs on a Cloudflare Worker in `server`. Each draft is checked by plain c
 
 **Limits:** it saves to one browser on one device. A team would need a shared database and logins.
 
+## Customer Service
+
+`demos/customer-service` keeps customer questions in one list, with the longest wait first, and flags anyone waiting more than 24 hours.
+
+**Limits:** it doesn't connect to email or chat, and it saves to one browser on one device. Don't enter real customer details.
+
+## Staff Rota
+
+`demos/staff-rota` plans a week of shifts. It finds opening hours with nobody working, stops double bookings and warns when someone is over their hours.
+
+**Limits:** no overnight shifts or holiday requests, breaks count as hours, and it saves to one browser on one device.
+
 ## Order Reconciler
 
 `demos/order-reconciler` compares a store's order export with its tracking events and shows:

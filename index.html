@@ -17,7 +17,7 @@
     <section class="sheet">
       <h2>Stock Tracker</h2>
       <p>Shows a small shop what to reorder, and roughly how long the rest will last at the current rate of sales.</p>
-      <table class="sum" id="stock"></table>
+      <table class="sum preview" id="stock"></table>
       <div class="actions">
         <a class="button" href="demos/stock-tracker/">Open the app</a>
         <a class="button plain" href="https://github.com/timclaude-eng/portfolio/tree/main/demos/stock-tracker">Read the code</a>
@@ -25,6 +25,36 @@
       <div class="facts">
         <div><h3>What it does</h3><p>Records stock as sold, received or counted, keeps a history, and lets you undo mistakes.</p></div>
         <div><h3>What it doesn't do yet</h3><p>It saves to one browser on one device. Sharing it across a team would need a database and logins.</p></div>
+        <div><h3>How it's built</h3><p>Plain JavaScript with automated tests and invented sample data. Built with Claude Code.</p></div>
+      </div>
+    </section>
+
+    <section class="sheet">
+      <h2>Customer Service</h2>
+      <p>Keeps every customer question in one list, with whoever has waited longest at the top.</p>
+      <table class="sum preview" id="enquiries"></table>
+      <div class="actions">
+        <a class="button" href="demos/customer-service/">Open the app</a>
+        <a class="button plain" href="https://github.com/timclaude-eng/portfolio/tree/main/demos/customer-service">Read the code</a>
+      </div>
+      <div class="facts">
+        <div><h3>What it does</h3><p>Tracks who needs a reply, who is handling it and what was said. It flags anyone waiting more than 24 hours.</p></div>
+        <div><h3>What it doesn't do yet</h3><p>It doesn't connect to email or chat, and it saves to one browser on one device. A team would need a database and logins.</p></div>
+        <div><h3>How it's built</h3><p>Plain JavaScript with automated tests and invented sample data. Built with Claude Code.</p></div>
+      </div>
+    </section>
+
+    <section class="sheet">
+      <h2>Staff Rota</h2>
+      <p>Plans the week and points out what needs fixing before it becomes a problem.</p>
+      <table class="sum preview" id="rota"></table>
+      <div class="actions">
+        <a class="button" href="demos/staff-rota/">Open the app</a>
+        <a class="button plain" href="https://github.com/timclaude-eng/portfolio/tree/main/demos/staff-rota">Read the code</a>
+      </div>
+      <div class="facts">
+        <div><h3>What it does</h3><p>Finds opening hours with nobody working, stops double bookings, adds up hours and copies last week.</p></div>
+        <div><h3>What it doesn't do yet</h3><p>It has no holiday requests or overnight shifts, and it saves to one browser on one device.</p></div>
         <div><h3>How it's built</h3><p>Plain JavaScript with automated tests and invented sample data. Built with Claude Code.</p></div>
       </div>
     </section>
@@ -64,6 +94,8 @@
   <footer>Demo projects, not client work.</footer>
 </div>
 <script src="demos/stock-tracker/stock.js"></script>
+<script src="demos/customer-service/enquiries.js"></script>
+<script src="demos/staff-rota/rota.js"></script>
 <script src="demos/order-reconciler/reconcile.js"></script>
 <script src="demos/order-reconciler/sample-data.js"></script>
 <script>
@@ -74,12 +106,22 @@
     document.getElementById("grid").append(cell);
   }
   const words = { out: () => "Out of stock", low: (p) => `Reorder now, ${p.quantity} left`, ok: (p) => `${p.quantity} left, about ${p.daysLeft} days` };
-  for (const p of Stock.summary(Stock.sample())) {
-    const row = document.getElementById("stock").insertRow();
-    row.className = p.status;
-    row.insertCell().textContent = p.name;
-    row.insertCell().textContent = words[p.status](p);
-  }
+  const preview = (id, rows) => rows.forEach(([name, value, alert]) => {
+    const row = document.getElementById(id).insertRow();
+    row.className = alert ? "alert" : "";
+    row.insertCell().textContent = name;
+    row.insertCell().textContent = value;
+  });
+  preview("stock", Stock.summary(Stock.sample()).map((p) => [p.name, words[p.status](p), p.status !== "ok"]));
+  const now = Date.now();
+  preview("enquiries", Enquiries.list(Enquiries.sample(now), now).filter((i) => i.status !== "done").map((i) =>
+    [i.customer, i.status === "reply" ? `Waiting ${Enquiries.ago(now - i.since)}` : "We replied", i.late]));
+  const date = "2026-01-05"; // any week works: the sample rota is the same every week
+  const week = Rota.week(Rota.sample(date), date);
+  preview("rota", [
+    ...week.days.filter((d) => d.gaps.length).map((d) => [d.name, `Nobody working ${d.gaps[0].join(" to ")}`, true]),
+    ...week.totals.map((t) => [t.name, `${t.hours} of ${t.maxHours} hours`, t.over]),
+  ]);
 </script>
 </body>
 </html>

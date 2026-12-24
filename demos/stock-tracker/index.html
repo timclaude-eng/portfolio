@@ -5,39 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Stock Tracker</title>
 <link rel="stylesheet" href="../../styles.css">
-<style>
-  h1 { font-size: clamp(28px, 4vw, 40px); margin: 24px 0 8px; }
-  section { margin: 36px 0; }
-  .notice { display: flex; flex-wrap: wrap; gap: 10px 20px; align-items: center; margin: 20px 0 0; }
-  .fields { display: grid; grid-template-columns: 2fr 1fr 1fr auto; gap: 16px; align-items: end; margin-top: 18px; }
-  .field { display: block; font-weight: 600; font-size: 16px; }
-  .field input, .field select { display: block; width: 100%; height: 46px; margin-top: 6px; padding: 0 11px; font: 16px var(--sans); color: var(--ink); background: var(--sheet); border: 1px solid #8a9a90; border-radius: 0; }
-  .fields .button { height: 46px; }
-  select:focus-visible, summary:focus-visible { outline: 3px solid var(--double); outline-offset: 2px; }
-  .list { list-style: none; padding: 0; margin: 14px 0 0; }
-  .list li { display: grid; grid-template-columns: minmax(0, 1fr) 84px 190px auto; gap: 16px; align-items: center; padding: 13px 0; border-top: 1px solid var(--rule); }
-  .list strong { overflow-wrap: anywhere; }
-  .qty { font: 600 26px/1 var(--mono); text-align: right; }
-  .state { font-size: 15px; color: var(--soft); }
-  .low .qty, .low .state b { color: #8a5a00; }
-  .out .qty, .out .state b { color: var(--missing); }
-  .state b { display: block; color: var(--ink); }
-  .small-button { font: 600 15px/1 var(--sans); padding: 11px 13px; background: transparent; color: var(--ink); border: 1px solid #8a9a90; cursor: pointer; }
-  .small-button:hover:enabled { border-color: var(--ink); }
-  .small-button:disabled { opacity: .45; cursor: default; }
-  .quiet { border-color: transparent; font-weight: 400; text-decoration: underline; text-underline-offset: 3px; }
-  .log { list-style: none; padding: 0; margin: 12px 0 0; font-size: 16px; }
-  .log li { display: flex; justify-content: space-between; gap: 16px; padding: 9px 0; border-top: 1px solid var(--rule); }
-  .log time { color: var(--soft); white-space: nowrap; }
-  .row { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; align-items: center; }
-  .row h2 { margin: 0; }
-  summary { cursor: pointer; font-weight: 600; }
-  #message { min-height: 1.6em; margin: 14px 0 0; }
-  @media (max-width: 720px) {
-    .fields { grid-template-columns: 1fr 1fr; } .fields > :first-child, .fields > .button { grid-column: 1 / -1; }
-    .list li { grid-template-columns: minmax(0, 1fr) auto; gap: 8px 16px; }
-  }
-</style>
+<link rel="stylesheet" href="../app.css">
 </head>
 <body>
 <div class="wrap">

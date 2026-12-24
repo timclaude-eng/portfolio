@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Customer Service</title>
+<link rel="stylesheet" href="../../styles.css">
+<link rel="stylesheet" href="../app.css">
+<style>
+  .fields.enquiry { grid-template-columns: 2fr 1.3fr 1fr; }
+  .fields.enquiry .wide { grid-column: 1 / -1; }
+  .fields.enquiry .button { justify-self: start; }
+  .cases { list-style: none; padding: 0; margin: 14px 0 0; }
+  .cases > li { padding: 20px 0; border-top: 1px solid var(--rule); }
+  .cases .late .wait { color: var(--missing); font-weight: 600; }
+  .cases .done { color: var(--soft); }
+  .cases p { margin: 4px 0 12px; overflow-wrap: anywhere; }
+  .cases .meta { font-size: 15px; color: var(--soft); }
+  .cases strong { overflow-wrap: anywhere; }
+  .cases details { margin-top: 12px; }
+  .cases summary { font-size: 15px; font-weight: 400; }
+  .note { display: flex; gap: 8px; margin-top: 12px; max-width: 560px; }
+  .note input { flex: 1; min-width: 0; height: 42px; padding: 0 10px; font: 16px var(--sans); border: 1px solid #8a9a90; background: var(--sheet); color: var(--ink); }
+  .small-button[aria-pressed=true] { background: var(--ink); color: var(--sheet); border-color: var(--ink); }
+  @media (max-width: 720px) { .fields.enquiry { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top"><a href="../../index.html">timclaude-eng</a><span>First version</span></header>
+  <main>
+    <h1 id="headline"></h1>
+    <p class="lead" id="lead"></p>
+    <div class="notice" id="notice"><span id="noticetext"></span><button class="small-button" type="button" id="switch"></button></div>
+
+    <section id="listbox">
+      <div class="row">
+        <div class="buttons" id="filters" role="group" aria-label="Show"></div>
+        <button class="small-button" type="button" id="undo">Undo</button>
+      </div>
+      <p id="message" role="status"></p>
+      <ul class="cases" id="cases"></ul>
+    </section>
+
+    <section class="sheet">
+      <h2>Add an enquiry</h2>
+      <form class="fields enquiry" id="add" novalidate>
+        <label class="field">Customer or order number<input name="customer" maxlength="80"></label>
+        <label class="field">About<select name="topic"></select></label>
+        <label class="field">Who's handling it<input name="owner" maxlength="40"></label>
+        <label class="field wide">What they need<textarea name="details" rows="2" maxlength="1000"></textarea></label>
+        <button class="button">Add enquiry</button>
+      </form>
+      <p id="addmessage" role="status" style="margin:14px 0 0"></p>
+    </section>
+  </main>
+  <footer>This is a demo, so don't enter real customer details. It's saved in this browser on this device only, with no login. Invented customers. Built with Claude Code.</footer>
+</div>
+<script src="../store.js"></script>
+<script src="enquiries.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Staff Rota</title>
+<link rel="stylesheet" href="../../styles.css">
+<link rel="stylesheet" href="../app.css">
+<style>
+  .fields.shift { grid-template-columns: 1.4fr 1.4fr 1fr 1fr auto; }
+  .problems { margin: 6px 0 0; padding: 0; list-style: none; font-size: 18px; color: var(--missing); font-weight: 600; }
+  .rota { width: 100%; min-width: 860px; border-collapse: collapse; table-layout: fixed; margin-top: 16px; background: var(--sheet); }
+  .rota th, .rota td { border: 1px solid var(--rule); padding: 9px; text-align: left; vertical-align: top; font-size: 15px; }
+  .rota th { font-weight: 600; overflow-wrap: anywhere; }
+  .rota th span { display: block; font-weight: 400; color: var(--soft); }
+  .rota .over span { color: var(--missing); font-weight: 600; }
+  .rota .closed { background: var(--paper); color: var(--soft); }
+  .rota .nobody { color: var(--missing); font-weight: 600; }
+  .shiftbox { display: flex; justify-content: space-between; align-items: center; gap: 4px; background: var(--tracked); color: #fff; padding: 5px 4px 5px 8px; font: 600 14px/1.3 var(--sans); }
+  .shiftbox + .shiftbox { margin-top: 5px; }
+  .shiftbox button { background: none; border: 0; color: inherit; font: 18px/1 var(--sans); padding: 5px 7px; cursor: pointer; }
+  .hours { display: grid; gap: 10px; margin-top: 16px; }
+  .hours div { display: grid; grid-template-columns: 110px 130px 130px auto; gap: 12px; align-items: center; }
+  .hours input[type=time] { height: 42px; padding: 0 8px; font: 16px var(--sans); border: 1px solid #8a9a90; background: var(--sheet); color: var(--ink); min-width: 0; }
+  @media (max-width: 720px) { .fields.shift { grid-template-columns: 1fr 1fr; } .fields.shift > :first-child { grid-column: auto; } .hours div { grid-template-columns: 1fr 1fr; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top"><a href="../../index.html">timclaude-eng</a><span>First version</span></header>
+  <main>
+    <h1 id="headline"></h1>
+    <ul class="problems" id="problems"></ul>
+    <div class="notice" id="notice"><span id="noticetext"></span><button class="small-button" type="button" id="switch"></button></div>
+
+    <section id="weekbox">
+      <div class="row">
+        <h2 id="weektitle"></h2>
+        <div class="buttons">
+          <button class="small-button" type="button" id="prev">Previous week</button>
+          <button class="small-button" type="button" id="next">Next week</button>
+          <button class="small-button" type="button" id="copy">Copy last week</button>
+          <button class="small-button" type="button" id="undo">Undo</button>
+        </div>
+      </div>
+      <div class="scroll"><table class="rota"><thead><tr id="head"></tr></thead><tbody id="body"></tbody></table></div>
+    </section>
+
+    <section class="sheet" id="shiftsection">
+      <h2>Add a shift</h2>
+      <form class="fields shift" id="shift" novalidate>
+        <label class="field">Person<select name="staffId"></select></label>
+        <label class="field">Day<select name="date"></select></label>
+        <label class="field">Start<input name="start" type="time" value="09:00"></label>
+        <label class="field">Finish<input name="end" type="time" value="17:00"></label>
+        <button class="button">Add shift</button>
+      </form>
+    </section>
+    <p id="message" role="status"></p>
+
+    <section>
+      <details id="staffbox">
+        <summary>Staff</summary>
+        <form class="fields" id="staff" style="grid-template-columns:2fr 1fr auto" novalidate>
+          <label class="field">Name<input name="name" maxlength="40"></label>
+          <label class="field">Most hours a week<input name="maxHours" type="number" min="1" max="100" step="0.5" inputmode="decimal" value="40"></label>
+          <button class="button">Add person</button>
+        </form>
+        <div class="buttons" id="people" style="margin-top:16px"></div>
+      </details>
+      <details style="margin-top:20px">
+        <summary>Opening hours</summary>
+        <div class="hours" id="hours"></div>
+      </details>
+    </section>
+  </main>
+  <footer>Saved in this browser on this device only, so staff on other devices won't see it. Shifts can't run past midnight, and breaks count as hours. Demo with invented people, built with Claude Code.</footer>
+</div>
+<script src="../store.js"></script>
+<script src="rota.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
