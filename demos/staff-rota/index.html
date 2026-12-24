@@ -19,6 +19,8 @@
   .shiftbox { display: flex; justify-content: space-between; align-items: center; gap: 4px; background: var(--tracked); color: #fff; padding: 5px 4px 5px 8px; font: 600 14px/1.3 var(--sans); }
   .shiftbox + .shiftbox { margin-top: 5px; }
   .shiftbox button { background: none; border: 0; color: inherit; font: 18px/1 var(--sans); padding: 5px 7px; cursor: pointer; }
+  .shiftbox .time { flex: 1; text-align: left; font: inherit; padding: 2px 0; }
+  .shiftbox .time:hover { text-decoration: underline; }
   .shiftbox.new { outline: 4px solid var(--double); outline-offset: 1px; }
   #shiftsection { margin-bottom: 0; } #weekbox { margin-top: 20px; }
   .hours { display: grid; gap: 10px; margin-top: 16px; }
@@ -36,13 +38,13 @@
     <div class="notice" id="notice"><span id="noticetext"></span><button class="small-button" type="button" id="switch"></button></div>
 
     <section class="sheet" id="shiftsection">
-      <h2>Add a shift</h2>
+      <div class="row"><h2 id="shifttitle">Add a shift</h2><button class="small-button" type="button" id="cancel" hidden>Cancel</button></div>
       <form class="fields shift" id="shift" novalidate>
         <label class="field">Person<select name="staffId"></select></label>
         <label class="field">Day<select name="date"></select></label>
         <label class="field">Start<input name="start" type="time" value="09:00"></label>
         <label class="field">Finish<input name="end" type="time" value="17:00"></label>
-        <button class="button">Add shift</button>
+        <button class="button" id="shiftsave">Add shift</button>
       </form>
     </section>
     <p id="message" role="status"></p>
@@ -57,6 +59,7 @@
           <button class="small-button" type="button" id="undo">Undo</button>
         </div>
       </div>
+      <p class="small soft" style="margin:10px 0 0">Click a shift to change it.</p>
       <div class="scroll"><table class="rota"><thead><tr id="head"></tr></thead><tbody id="body"></tbody></table></div>
     </section>
 

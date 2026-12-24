@@ -14,7 +14,8 @@
     valid: (s) => Array.isArray(s.staff) && Array.isArray(s.shifts) && Array.isArray(s.hours) && s.hours.length === 7,
   });
   let monday = Rota.mondayOf(today);
-  let newShift = null; // the shift just added, so it can be pointed out
+  let newShift = null; // the shift just saved, so it can be pointed out
+  let editing = null; // the shift being changed, or null when adding
   const short = (date) => new Date(`${date}T00:00:00Z`).toLocaleDateString(undefined, { day: "numeric", month: "short", timeZone: "UTC" });
 
   // Messages show next to the part of the page being used, and only one shows at a time.
@@ -27,6 +28,7 @@
   function apply(fn, done, box) {
     try {
       const saved = store.change(fn);
+      editing = null;
       say(saved ? done : "This browser won't save your changes.", box);
       render();
       return true;
@@ -37,12 +39,27 @@
   }
 
   function shiftBox(s, name, day) {
-    const box = el("div", undefined, s.id === newShift ? "shiftbox new" : "shiftbox");
+    const box = el("div", undefined, s.id === newShift || s.id === editing ? "shiftbox new" : "shiftbox");
     const remove = el("button", "×");
     remove.type = "button";
     remove.setAttribute("aria-label", `Remove ${name}'s ${s.start} to ${s.end} shift on ${day}`);
     remove.addEventListener("click", () => apply((st) => Rota.removeShift(st, s.id), "Shift removed."));
-    box.append(el("span", `${s.start}–${s.end}`), remove);
+    const edit = el("button", `${s.start}–${s.end}`, "time");
+    edit.type = "button";
+    edit.setAttribute("aria-label", `Change ${name}'s ${s.start} to ${s.end} shift on ${day}`);
+    edit.addEventListener("click", () => {
+      editing = s.id;
+      say("");
+      render();
+      const f = $("shift").elements;
+      f.staffId.value = s.staffId;
+      f.date.value = s.date;
+      f.start.value = s.start;
+      f.end.value = s.end;
+      $("shiftsection").scrollIntoView({ block: "nearest" });
+      f.start.focus({ preventScroll: true });
+    });
+    box.append(edit, remove);
     return box;
   }
 
@@ -63,6 +80,9 @@
     $("weektitle").textContent = `${short(monday)} to ${short(Rota.addDays(monday, 6))}`;
     $("copy").hidden = shiftCount > 0;
     $("undo").disabled = !store.canUndo;
+    $("shifttitle").textContent = editing ? "Change this shift" : "Add a shift";
+    $("shiftsave").textContent = editing ? "Save change" : "Add shift";
+    $("cancel").hidden = !editing;
 
     $("head").replaceChildren(el("th", "Person"), ...days.map((d) => {
       const th = el("th", d.name);
@@ -126,9 +146,10 @@
     e.preventDefault();
     const f = e.target.elements;
     const shift = { staffId: Number(f.staffId.value), date: f.date.value, start: f.start.value, end: f.end.value };
-    newShift = store.state.nextId;
+    const id = editing;
+    newShift = id || store.state.nextId;
     const text = (select) => select.selectedOptions[0].textContent;
-    const added = apply((s) => Rota.addShift(s, shift), `Added: ${text(f.staffId)}, ${text(f.date)}, ${shift.start} to ${shift.end}.`);
+    const added = apply((s) => (id ? Rota.updateShift(s, id, shift) : Rota.addShift(s, shift)), `${id ? "Changed" : "Added"}: ${text(f.staffId)}, ${text(f.date)}, ${shift.start} to ${shift.end}.`);
     if (added) document.querySelector(".shiftbox.new").scrollIntoView({ block: "nearest", inline: "center" });
     newShift = null;
   });
@@ -140,19 +161,21 @@
       e.target.elements.namedItem("name").focus();
     }
   });
-  const move = (n) => { monday = Rota.addDays(monday, n); say(""); render(); };
+  $("cancel").addEventListener("click", () => { editing = null; say(""); render(); });
+  const move = (n) => { editing = null; monday = Rota.addDays(monday, n); say(""); render(); };
   $("prev").addEventListener("click", () => move(-7));
   $("next").addEventListener("click", () => move(7));
   $("copy").addEventListener("click", () => apply((s) => Rota.copyWeek(s, Rota.addDays(monday, -7), monday), "Last week copied."));
-  $("undo").addEventListener("click", () => { store.undo(); say("Last change undone."); render(); });
+  $("undo").addEventListener("click", () => { editing = null; store.undo(); say("Last change undone."); render(); });
   $("switch").addEventListener("click", () => {
+    editing = null;
     store.useSample(!store.isSample);
     monday = Rota.mondayOf(today);
     say("");
     render();
     if (!store.isSample) { $("staffbox").open = true; $("staff").elements.namedItem("name").focus(); }
   });
-  store.onOtherTab(render);
+  store.onOtherTab(() => { editing = null; render(); });
   if (!store.isSample && !store.state.staff.length) $("staffbox").open = true;
   render();
 })();

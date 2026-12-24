@@ -19,6 +19,17 @@ test("a person can't be booked twice at once, but can work a split shift", () =>
   assert.equal(shift(s, 1, "12:00", "14:00").shifts.length, 2);
   assert.equal(shift(s, 2, "09:00", "12:00").shifts.length, 2);
 });
+test("a shift can be changed, with the same checks as a new one", () => {
+  const s = shift(shift(team(), 1, "09:00", "12:00"), 1, "13:00", "15:00");
+  const [first, second] = s.shifts;
+  const change = (id, values) => R.updateShift(s, id, { staffId: 1, date: MON, start: "09:00", end: "12:30", ...values });
+  assert.equal(change(first.id, {}).shifts.find((x) => x.id === first.id).end, "12:30");
+  const moved = change(first.id, { staffId: 2, date: "2026-01-27" });
+  assert.deepEqual(moved.shifts.map((x) => [x.id, x.staffId, x.date]).sort(), [[first.id, 2, "2026-01-27"], [second.id, 1, MON]]);
+  fails(() => change(first.id, { end: "14:00" }), "Ana already works 13:00 to 15:00");
+  fails(() => change(99, {}), "no longer exists");
+  assert.equal(s.shifts[0].end, "12:00");
+});
 test("bad times and missing people are refused", () => {
   fails(() => shift(team(), 1, "17:00", "09:00"), "later than the start");
   fails(() => shift(team(), 1, "", "09:00"), "start and finish");

@@ -32,11 +32,18 @@
     if (!isTime(start) || !isTime(end)) throw new Error("Enter a start and finish time.");
     if (minutes(end) <= minutes(start)) throw new Error("The finish must be later than the start, on the same day.");
     const clash = state.shifts.find((s) => s.staffId === staffId && s.date === date && minutes(s.start) < minutes(end) && minutes(start) < minutes(s.end));
-    if (clash) throw new Error(`Not added. ${person.name} already works ${clash.start} to ${clash.end} on ${DAYS[weekday(date)]}.`);
+    if (clash) throw new Error(`Not saved. ${person.name} already works ${clash.start} to ${clash.end} on ${DAYS[weekday(date)]}.`);
     return { ...state, shifts: [...state.shifts, { id: state.nextId, staffId, date, start, end }], nextId: state.nextId + 1 };
   }
 
   const removeShift = (state, id) => ({ ...state, shifts: state.shifts.filter((s) => s.id !== id) });
+
+  // Checked like a new shift, but without clashing with its own old times.
+  function updateShift(state, id, values) {
+    if (!state.shifts.some((s) => s.id === id)) throw new Error("That shift no longer exists.");
+    const next = addShift(removeShift(state, id), values);
+    return { ...next, nextId: state.nextId, shifts: next.shifts.map((s) => (s.id === state.nextId ? { ...s, id } : s)) };
+  }
 
   function setHours(state, day, { open, close, closed }) {
     if (!closed && (!isTime(open) || !isTime(close) || minutes(close) <= minutes(open))) throw new Error(`${DAYS[day]} must close later than it opens.`);
@@ -90,7 +97,7 @@
     return s;
   }
 
-  const api = { DAYS, addDays, mondayOf, empty, addStaff, removeStaff, addShift, removeShift, setHours, week, copyWeek, sample };
+  const api = { DAYS, addDays, mondayOf, empty, addStaff, removeStaff, addShift, updateShift, removeShift, setHours, week, copyWeek, sample };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   else root.Rota = api;
 })(typeof window !== "undefined" ? window : globalThis);
