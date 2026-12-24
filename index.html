@@ -15,6 +15,21 @@
     <p class="lead">Everything here can be opened and tried, and the code is public.</p>
 
     <section class="sheet">
+      <h2>Stock Tracker</h2>
+      <p>Shows a small shop what to reorder, and roughly how long the rest will last at the current rate of sales.</p>
+      <table class="sum" id="stock"></table>
+      <div class="actions">
+        <a class="button" href="demos/stock-tracker/">Open the app</a>
+        <a class="button plain" href="https://github.com/timclaude-eng/portfolio/tree/main/demos/stock-tracker">Read the code</a>
+      </div>
+      <div class="facts">
+        <div><h3>What it does</h3><p>Records stock as sold, received or counted, keeps a history, and lets you undo mistakes.</p></div>
+        <div><h3>What it doesn't do yet</h3><p>It saves to one browser on one device. Sharing it across a team would need a database and logins.</p></div>
+        <div><h3>How it's built</h3><p>Plain JavaScript with automated tests and invented sample data. Built with Claude Code.</p></div>
+      </div>
+    </section>
+
+    <section class="sheet">
       <h2>Listing Helper</h2>
       <p>Helps people who sell clothes online. It asks for the details buyers need, writes the listing with AI, then checks the draft for anything the seller didn't say.</p>
       <blockquote class="draft">The shirt is used <del>and in good condition</del>.</blockquote>
@@ -27,21 +42,6 @@
         <div><h3>What it does</h3><p>Finds missing details, warns about unlikely measurements, writes the listing and creates a file in Shopify's import format.</p></div>
         <div><h3>What testing changed</h3><p>I entered a shirt 8 cm wide and the app accepted it. Now it warns about sizes that look too small or too big.</p></div>
         <div><h3>How it's built</h3><p>JavaScript, a Cloudflare Worker and Llama 3.3, with automated tests. Built with Claude Code.</p></div>
-      </div>
-    </section>
-
-    <section class="sheet">
-      <h2>Stock Tracker</h2>
-      <p>Shows a small shop what to reorder, and roughly how long the rest will last at the current rate of sales.</p>
-      <table class="sum" id="stock"></table>
-      <div class="actions">
-        <a class="button" href="demos/stock-tracker/">Open the app</a>
-        <a class="button plain" href="https://github.com/timclaude-eng/portfolio/tree/main/demos/stock-tracker">Read the code</a>
-      </div>
-      <div class="facts">
-        <div><h3>What it does</h3><p>Records stock as sold, received or counted, keeps a history, and lets you undo mistakes.</p></div>
-        <div><h3>What it doesn't do yet</h3><p>It saves to one browser on one device. Sharing it across a team would need a database and logins.</p></div>
-        <div><h3>How it's built</h3><p>Plain JavaScript with automated tests and invented sample data. Built with Claude Code.</p></div>
       </div>
     </section>
 
