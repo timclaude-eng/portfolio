@@ -13,8 +13,7 @@
 
   const listing = () => Object.fromEntries(new FormData(form));
 
-  function update() {
-    const l = listing();
+  function showChecks(l) {
     const wanted = new Map(Listing.MEASUREMENTS[l.type]);
     for (const field of form.querySelectorAll("[data-measure]")) {
       const label = wanted.get(field.dataset.measure);
@@ -25,7 +24,11 @@
 
     const results = Listing.check(l);
     const missing = results.filter((c) => !c.ok).length;
-    $("score").textContent = missing ? `${missing} of ${results.length} still missing` : "Nothing missing";
+    // Wait until the seller leaves the box, so it doesn't warn halfway through typing "52".
+    const typing = document.activeElement && document.activeElement.name;
+    const warnings = Listing.measurementWarnings(l).filter((w) => w.key !== typing);
+    $("score").textContent = missing ? `${missing} of ${results.length} still missing`
+      : warnings.length ? "Nothing missing, but check the measurements" : "Nothing missing";
     $("checks").replaceChildren(...results.map((c) => {
       const li = document.createElement("li");
       const mark = document.createElement("div");
@@ -43,9 +46,26 @@
         ask.textContent = c.ask;
         body.append(ask);
       }
+      if (c.id === "measurements") {
+        for (const w of warnings) {
+          const note = document.createElement("span");
+          note.className = "warn";
+          note.textContent = w.text;
+          body.append(note);
+        }
+        if (c.ok && warnings.length) {
+          li.className = "unsure";
+          mark.setAttribute("aria-label", "Check this");
+        }
+      }
       li.append(mark, body);
       return li;
     }));
+  }
+
+  function update() {
+    const l = listing();
+    showChecks(l);
     $("prompt").textContent = Listing.buildPrompt(l);
     $("copied").textContent = "";
     $("write").disabled = busy || !l.item.trim();
@@ -65,6 +85,7 @@
   }
 
   form.addEventListener("input", update);
+  form.addEventListener("focusout", () => setTimeout(() => showChecks(listing()))); // after focus has moved
   form.addEventListener("submit", (e) => e.preventDefault());
   $("example").addEventListener("click", () => { clearResult(); fill(EXAMPLE); });
   $("clear").addEventListener("click", () => { clearResult(); fill({}); });

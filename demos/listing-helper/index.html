@@ -17,6 +17,8 @@
   .checks li { display: grid; grid-template-columns: 22px 1fr; gap: 10px; padding: 11px 0; border-top: 1px solid var(--rule); }
   .checks .mark { width: 16px; height: 16px; margin-top: 5px; border: 2px solid var(--missing); }
   .checks .ok .mark { background: var(--tracked); border-color: var(--tracked); }
+  .checks .unsure .mark { background: var(--double); border-color: var(--double); }
+  .checks span.warn { font-size: 15px; font-weight: 600; margin-top: 4px; }
   .checks strong, .checks span { display: block; }
   .checks span.ask { font-size: 15px; color: var(--soft); }
   pre { white-space: pre-wrap; overflow-wrap: anywhere; font: 15px/1.6 var(--mono); margin: 0; }

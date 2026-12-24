@@ -10,6 +10,14 @@
     dress: [["chest", "Chest, armpit to armpit"], ["waist", "Waist, laid flat"], ["length", "Length, shoulder to hem"]],
   };
 
+  // Smallest and largest believable size in cm for adult clothes, laid flat.
+  // These are starting guesses. Adjust them after measuring real clothes.
+  const LIMITS = {
+    top: { chest: [30, 90], length: [35, 130] },
+    bottom: { waist: [25, 80], length: [20, 130] },
+    dress: { chest: [30, 90], waist: [25, 80], length: [60, 180] },
+  };
+
   const text = (v) => String(v == null ? "" : v).trim();
   const isSize = (v) => Number(text(v)) > 0;
   const measurementsFor = (l) => MEASUREMENTS[l.type] || MEASUREMENTS.top;
@@ -30,6 +38,21 @@
   ];
 
   const check = (listing) => CHECKS.map((c) => ({ id: c.id, label: c.label, ask: c.ask, ok: c.ok(listing) }));
+
+  // Warnings don't fail a check, because children's and unusual clothes can be outside the limits.
+  function measurementWarnings(l) {
+    const limits = LIMITS[l.type] || LIMITS.top;
+    const out = [];
+    for (const [key] of measurementsFor(l)) {
+      if (!isSize(l[key])) continue;
+      const [min, max] = limits[key];
+      const size = Number(text(l[key]));
+      const name = key[0].toUpperCase() + key.slice(1);
+      if (size < min) out.push({ key, text: `${name}: ${size} cm looks too small for adult clothes. Did you measure in inches?` });
+      if (size > max) out.push({ key, text: `${name}: ${size} cm looks too big. ${key === "length" ? "Check the number." : "Measure across it laid flat, not all the way around."}` });
+    }
+    return out;
+  }
 
   function facts(l) {
     const out = [];
@@ -70,7 +93,7 @@
     ].join("\n");
   }
 
-  const api = { MEASUREMENTS, check, facts, buildPrompt };
+  const api = { MEASUREMENTS, check, measurementWarnings, facts, buildPrompt };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   else root.Listing = api;
 })(typeof window !== "undefined" ? window : globalThis);
