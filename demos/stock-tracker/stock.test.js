@@ -30,6 +30,18 @@ test("product names are required and can't repeat", () => {
   fails(() => S.addProduct(S.empty(), { name: " ", quantity: 1, reorderAt: 1 }), "Enter a product name");
   fails(() => S.addProduct(shop(), { name: " SHIRT ", quantity: 1, reorderAt: 1 }), "already in your list");
 });
+test("a product's name and reorder level can be changed and undone", () => {
+  let s = S.addProduct(shop(5), { name: "Hat", quantity: 1, reorderAt: 1 }, NOW);
+  s = S.editProduct(s, 1, { name: " Linen shirt ", reorderAt: "6" }, NOW);
+  assert.deepEqual([s.products[0].name, s.products[0].reorderAt, s.products[0].quantity], ["Linen shirt", 6, 5]);
+  assert.equal(S.summary(s, NOW).find((p) => p.id === 1).status, "low");
+  assert.equal(S.editProduct(s, 1, { name: "LINEN shirt", reorderAt: 6 }, NOW).products[0].name, "LINEN shirt");
+  assert.equal(S.editProduct(s, 1, { name: "Linen shirt", reorderAt: 6 }, NOW), s);
+  fails(() => S.editProduct(s, 1, { name: "hat", reorderAt: 6 }), "already in your list");
+  fails(() => S.editProduct(s, 1, { name: "Shirt", reorderAt: "" }), "whole number");
+  s = S.undo(s);
+  assert.deepEqual([s.products[0].name, s.products[0].reorderAt], ["Shirt", 3]);
+});
 test("undo steps back through every kind of change", () => {
   let s = S.record(shop(), { productId: 1, type: "counted", amount: "4" });
   s = S.removeProduct(s, 1);

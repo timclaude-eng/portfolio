@@ -23,10 +23,15 @@
     return product;
   }
 
-  function addProduct(state, { name, quantity, reorderAt }, now = Date.now()) {
+  function checkName(state, name, ownId) {
     const clean = String(name || "").trim();
     if (!clean) throw new Error("Enter a product name.");
-    if (state.products.some((p) => p.name.toLowerCase() === clean.toLowerCase())) throw new Error(`"${clean}" is already in your list.`);
+    if (state.products.some((p) => p.id !== ownId && p.name.toLowerCase() === clean.toLowerCase())) throw new Error(`"${clean}" is already in your list.`);
+    return clean;
+  }
+
+  function addProduct(state, { name, quantity, reorderAt }, now = Date.now()) {
+    const clean = checkName(state, name);
     const product = {
       id: state.nextId, name: clean, addedAt: now,
       quantity: whole(quantity, "Stock now", 0), reorderAt: whole(reorderAt, "Reorder at", 0),
@@ -35,6 +40,19 @@
       products: [...state.products, product],
       history: [...state.history, { type: "added", productId: product.id, name: clean, change: product.quantity, after: product.quantity, at: now }],
       nextId: state.nextId + 1,
+    };
+  }
+
+  // Changes the name and reorder level. The quantity only changes through record(), so the history always explains it.
+  function editProduct(state, productId, { name, reorderAt }, now = Date.now()) {
+    const product = find(state, productId);
+    const next = { name: checkName(state, name, productId), reorderAt: whole(reorderAt, "Reorder at", 0) };
+    if (next.name === product.name && next.reorderAt === product.reorderAt) return state;
+    const before = { name: product.name, reorderAt: product.reorderAt };
+    return {
+      ...state,
+      products: state.products.map((p) => (p.id === productId ? { ...p, ...next } : p)),
+      history: [...state.history, { type: "edited", productId, name: next.name, reorderAt: next.reorderAt, change: 0, after: product.quantity, at: now, before }],
     };
   }
 
@@ -74,6 +92,7 @@
     let products;
     if (last.type === "added") products = state.products.filter((p) => p.id !== last.productId);
     else if (last.type === "removed") products = [...state.products, last.product];
+    else if (last.type === "edited") products = state.products.map((p) => (p.id === last.productId ? { ...p, ...last.before } : p));
     else products = state.products.map((p) => (p.id === last.productId ? { ...p, quantity: p.quantity - last.change } : p));
     return { ...state, products, history: state.history.slice(0, -1) };
   }
@@ -117,7 +136,7 @@
     return state;
   }
 
-  const api = { empty, addProduct, record, removeProduct, undo, summary, toCsv, sample };
+  const api = { empty, addProduct, editProduct, record, removeProduct, undo, summary, toCsv, sample };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   else root.Stock = api;
 })(typeof window !== "undefined" ? window : globalThis);

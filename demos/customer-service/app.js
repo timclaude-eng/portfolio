@@ -10,12 +10,14 @@
   const store = createStore({ key: "customer-service", empty: Enquiries.empty, sample: () => Enquiries.sample(), valid: (s) => Array.isArray(s.items) && Number.isInteger(s.nextId) });
   const open = new Set(); // enquiries whose history is showing
   let filter = "open";
+  let editing = null; // the enquiry being edited in the list
   const FILTERS = { open: "Open", reply: Enquiries.STATUS.reply, waiting: Enquiries.STATUS.waiting, done: Enquiries.STATUS.done };
   const shows = (f, i) => (f === "open" ? i.status !== "done" : i.status === f);
 
   function apply(fn, box, done) {
     try {
       const saved = store.change(fn);
+      editing = null;
       box.className = "";
       box.textContent = saved ? done : "This browser won't save your changes.";
       render();
@@ -35,7 +37,36 @@
     return b;
   }
 
+  const focusEdit = (id) => { const b = document.querySelector(`[data-edit="${id}"]`); if (b) b.focus(); };
+
+  // Uses a copy of the "Add an enquiry" form, so both always have the same fields.
+  function editCard(i) {
+    const li = el("li");
+    const form = $("add").cloneNode(true);
+    form.removeAttribute("id");
+    for (const name of ["customer", "topic", "owner", "details"]) form.elements.namedItem(name).value = i[name];
+    const problem = el("p", undefined, "problem");
+    problem.setAttribute("role", "status");
+    const cancel = button("Cancel", i, () => { editing = null; render(); focusEdit(i.id); });
+    const save = form.querySelector(".button");
+    save.textContent = "Save";
+    const buttons = el("div", undefined, "buttons wide");
+    save.replaceWith(buttons);
+    buttons.append(save, cancel);
+    form.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const values = Object.fromEntries(new FormData(form));
+      if (!apply((s) => Enquiries.edit(s, i.id, values), problem, `${values.customer.trim()} saved.`)) { problem.classList.add("problem"); return; }
+      $("message").className = "";
+      $("message").textContent = problem.textContent;
+      focusEdit(i.id);
+    });
+    li.append(form, problem);
+    return li;
+  }
+
   function card(i, now) {
+    if (i.id === editing) return editCard(i);
     const li = el("li", undefined, i.late ? "late" : i.status);
     const wait = { reply: `Waiting ${Enquiries.ago(now - i.since)} for a reply`, waiting: `We replied ${Enquiries.ago(now - i.since)} ago`, done: `Done ${Enquiries.ago(now - i.since)} ago` }[i.status];
     const top = el("div", undefined, "row");
@@ -45,6 +76,10 @@
     if (i.status === "reply") actions.append(button("We replied", i, set("waiting", "now waiting for the customer.")));
     if (i.status === "waiting") actions.append(button("They wrote back", i, set("reply", "needs a reply.")));
     actions.append(i.status === "done" ? button("Reopen", i, set("reply", "reopened.")) : button("Mark done", i, set("done", "marked done.")));
+
+    const edit = button("Edit", i, () => { editing = i.id; render(); $("cases").querySelector("input[name=customer]").focus(); });
+    edit.dataset.edit = i.id;
+    actions.append(edit);
 
     const history = el("details");
     history.open = open.has(i.id);
@@ -86,7 +121,7 @@
       const b = el("button", `${label} (${items.filter((i) => shows(key, i)).length})`, "small-button");
       b.type = "button";
       b.setAttribute("aria-pressed", String(filter === key));
-      b.addEventListener("click", () => { filter = key; render(); });
+      b.addEventListener("click", () => { filter = key; editing = null; render(); });
       return b;
     }));
     const visible = items.filter((i) => shows(filter, i));
@@ -99,17 +134,18 @@
     const values = Object.fromEntries(new FormData(e.target));
     if (apply((s) => Enquiries.add(s, values), $("addmessage"), `${values.customer.trim()} added.`)) e.target.reset();
   });
-  $("undo").addEventListener("click", () => { store.undo(); $("message").className = ""; $("message").textContent = "Last change undone."; render(); });
+  $("undo").addEventListener("click", () => { editing = null; store.undo(); $("message").className = ""; $("message").textContent = "Last change undone."; render(); });
   $("switch").addEventListener("click", () => {
     store.useSample(!store.isSample);
     open.clear();
+    editing = null;
     filter = "open";
     $("message").textContent = $("addmessage").textContent = "";
     render();
     if (!store.isSample) $("add").elements.customer.focus();
   });
-  store.onOtherTab(render);
+  store.onOtherTab(() => { editing = null; render(); });
   render();
-  // Keep waiting times current, but not while someone is writing a note.
-  setInterval(() => { if (!document.activeElement || !document.activeElement.closest(".cases")) render(); }, 60000);
+  // Keep waiting times current, but not while someone is writing.
+  setInterval(() => { if (!editing && (!document.activeElement || !document.activeElement.closest(".cases"))) render(); }, 60000);
 })();

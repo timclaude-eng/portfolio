@@ -40,6 +40,16 @@ test("notes are kept and don't reset the wait", () => {
   fails(() => E.addNote(s, 1, " "), "Write a note");
   fails(() => E.addNote(s, 9, "x"), "no longer exists");
 });
+test("an enquiry can be corrected without restarting the wait", () => {
+  const values = { customer: "Ana", topic: "Delivery", details: "Late parcel", owner: "" };
+  const s = add(E.empty(), "Ana", 30);
+  const after = E.edit(s, 1, { ...values, topic: "Complaint", owner: " Ben " }, NOW).items[0];
+  assert.deepEqual([after.topic, after.owner, after.since, after.status], ["Complaint", "Ben", s.items[0].since, "reply"]);
+  assert.deepEqual(after.log.map((l) => l.text), ["Enquiry added", "Details changed", "Now handled by Ben"]);
+  assert.equal(E.edit(s, 1, values, NOW).items[0].log.length, 1);
+  fails(() => E.edit(s, 1, { ...values, details: " " }), "what they need");
+  fails(() => E.edit(s, 9, values), "no longer exists");
+});
 test("waiting times read naturally", () => {
   assert.deepEqual([0, 60000, 59 * 60000, HOUR, 47 * HOUR, 48 * HOUR].map(E.ago), ["less than a minute", "1 minute", "59 minutes", "1 hour", "47 hours", "2 days"]);
 });

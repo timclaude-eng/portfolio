@@ -8,7 +8,7 @@ section { margin: 36px 0; }
 .fields .button { height: 46px; }
 select:focus-visible, summary:focus-visible { outline: 3px solid var(--double); outline-offset: 2px; }
 .list { list-style: none; padding: 0; margin: 14px 0 0; }
-.list li { display: grid; grid-template-columns: minmax(0, 1fr) 84px 190px auto; gap: 16px; align-items: center; padding: 13px 0; border-top: 1px solid var(--rule); }
+.list li { display: grid; grid-template-columns: minmax(0, 1fr) 84px 170px auto; gap: 16px; align-items: center; padding: 13px 0; border-top: 1px solid var(--rule); }
 .list strong { overflow-wrap: anywhere; }
 .qty { font: 600 26px/1 var(--mono); text-align: right; }
 .state { font-size: 15px; color: var(--soft); }
@@ -19,6 +19,10 @@ select:focus-visible, summary:focus-visible { outline: 3px solid var(--double); 
 .small-button:hover:enabled { border-color: var(--ink); }
 .small-button:disabled { opacity: .45; cursor: default; }
 .quiet { border-color: transparent; font-weight: 400; text-decoration: underline; text-underline-offset: 3px; }
+.list li.editing { display: block; }
+.list .editing .fields { grid-template-columns: 2fr 1fr auto auto; margin-top: 0; }
+.list .editing .small-button { height: 46px; }
+.list .editing p { margin: 10px 0 0; }
 .log { list-style: none; padding: 0; margin: 12px 0 0; font-size: 16px; }
 .log li { display: flex; justify-content: space-between; gap: 16px; padding: 9px 0; border-top: 1px solid var(--rule); }
 .log time { color: var(--soft); white-space: nowrap; }
@@ -29,6 +33,7 @@ summary { cursor: pointer; font-weight: 600; }
 @media (max-width: 720px) {
   .fields { grid-template-columns: 1fr 1fr; } .fields > :first-child, .fields > .button { grid-column: 1 / -1; }
   .list li { grid-template-columns: minmax(0, 1fr) auto; gap: 8px 16px; }
+  .list .editing .fields { grid-template-columns: 1fr; }
 }
 .field textarea { display: block; width: 100%; margin-top: 6px; padding: 10px 11px; font: 16px/1.4 var(--sans); color: var(--ink); background: var(--sheet); border: 1px solid #8a9a90; border-radius: 0; }
 textarea:focus-visible { outline: 3px solid var(--double); outline-offset: 2px; }

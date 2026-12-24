@@ -9,6 +9,7 @@
     return node;
   };
   let state, isSample;
+  let editing = null; // the product being edited in the list
 
   function load() {
     let saved = null;
@@ -32,6 +33,7 @@
   function apply(change, box, done) {
     try {
       state = change(state);
+      editing = null;
       box.className = "";
       box.textContent = save() ? done(state) : "This browser won't save your changes. Download the spreadsheet before you close the page.";
       render();
@@ -45,6 +47,42 @@
 
   const stockOf = (s, id) => s.products.find((p) => p.id === id);
   const nowHave = (id) => (s) => `Saved. ${stockOf(s, id).name}: ${stockOf(s, id).quantity} in stock.`;
+
+  // Replaces a product's row while it's being edited.
+  function editRow(p) {
+    const li = el("li", undefined, "editing");
+    const form = el("form", undefined, "fields");
+    form.noValidate = true;
+    const field = (label, name, value, type) => {
+      const wrap = el("label", label, "field");
+      const input = el("input");
+      Object.assign(input, { name, type, value });
+      if (type === "number") { input.min = 0; input.inputMode = "numeric"; } else input.maxLength = 80;
+      wrap.append(input);
+      return wrap;
+    };
+    const problem = el("p");
+    problem.setAttribute("role", "status");
+    const cancel = el("button", "Cancel", "small-button");
+    cancel.type = "button";
+    cancel.addEventListener("click", () => { editing = null; render(); focusOn(`edit-${p.id}`); });
+    form.append(field("Name", "name", p.name, "text"), field("Reorder at", "reorderAt", p.reorderAt, "number"), el("button", "Save", "button"), cancel);
+    form.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const values = Object.fromEntries(new FormData(form));
+      if (!apply((s) => Stock.editProduct(s, p.id, values), problem, () => `${values.name.trim()} saved.`)) return;
+      $("message").className = "";
+      $("message").textContent = problem.textContent;
+      focusOn(`edit-${p.id}`);
+    });
+    li.append(form, problem, el("p", "To change how many are in stock, record a count at the top.", "small soft"));
+    return li;
+  }
+
+  function focusOn(key) {
+    const node = document.querySelector(`[data-key="${key}"]`);
+    if (node) node.focus();
+  }
 
   function render() {
     const items = Stock.summary(state);
@@ -65,13 +103,14 @@
 
     const focused = document.activeElement && document.activeElement.dataset.key;
     $("list").replaceChildren(...items.map((p) => {
+      if (p.id === editing) return editRow(p);
       const li = el("li", undefined, p.status);
       const status = el("div", undefined, "state");
       status.append(el("b", { out: "Out of stock", low: "Reorder now", ok: "OK" }[p.status]));
       status.append(p.daysLeft === null ? `Reorder at ${p.reorderAt}` : p.daysLeft < 1 ? "Less than a day left" : `About ${p.daysLeft} ${p.daysLeft === 1 ? "day" : "days"} left`);
       const qty = el("div", p.quantity, "qty");
       qty.setAttribute("aria-label", `${p.quantity} in stock`);
-      const buttons = el("div");
+      const buttons = el("div", undefined, "buttons");
       const sell = el("button", "Sell 1", "small-button");
       sell.disabled = p.quantity === 0;
       sell.dataset.key = `sell-${p.id}`;
@@ -80,15 +119,20 @@
       const remove = el("button", "Remove", "small-button quiet");
       remove.setAttribute("aria-label", `Remove ${p.name}`);
       remove.addEventListener("click", () => apply((s) => Stock.removeProduct(s, p.id), $("message"), () => `${p.name} removed. Use Undo last change to bring it back.`));
-      buttons.append(sell, remove);
+      const edit = el("button", "Edit", "small-button");
+      edit.dataset.key = `edit-${p.id}`;
+      edit.setAttribute("aria-label", `Edit ${p.name}`);
+      edit.addEventListener("click", () => { editing = p.id; render(); $("list").querySelector(".editing input").focus(); });
+      buttons.append(sell, edit, remove);
       li.append(el("strong", p.name), qty, status, buttons);
       return li;
     }));
     // The list was rebuilt, so put keyboard focus back on the same button.
-    if (focused) { const again = document.querySelector(`[data-key="${focused}"]`); if (again) again.focus(); }
+    if (focused) focusOn(focused);
 
     const words = {
       added: (h) => `${h.name} added with ${h.after}`, removed: (h) => `${h.name} removed`,
+      edited: (h) => (h.name !== h.before.name ? `${h.before.name} renamed to ${h.name}${h.reorderAt !== h.before.reorderAt ? `, reorder at ${h.reorderAt}` : ""}` : `${h.name}: reorder at ${h.reorderAt}, was ${h.before.reorderAt}`),
       sold: (h) => `${h.name}: sold ${-h.change}, ${h.after} left`, received: (h) => `${h.name}: received ${h.change}, now ${h.after}`,
       counted: (h) => `${h.name}: counted ${h.after}${h.change ? ` (${h.change > 0 ? "+" : ""}${h.change})` : ", no change"}`,
     };
@@ -123,6 +167,7 @@
   $("undo").addEventListener("click", () => apply(Stock.undo, $("message"), () => "Last change undone."));
   $("switch").addEventListener("click", () => {
     isSample = !isSample;
+    editing = null;
     state = isSample ? Stock.sample() : Stock.empty();
     $("message").textContent = $("addmessage").textContent = "";
     if (!isSample) { $("addbox").open = true; save(); }
@@ -138,7 +183,7 @@
     setTimeout(() => URL.revokeObjectURL(url), 1000);
   });
   // Another tab changed the stock, so show its version instead of overwriting it.
-  window.addEventListener("storage", (e) => { if (e.key === KEY) { load(); render(); } });
+  window.addEventListener("storage", (e) => { if (e.key === KEY) { editing = null; load(); render(); } });
 
   load();
   if (!isSample && !state.products.length) $("addbox").open = true;

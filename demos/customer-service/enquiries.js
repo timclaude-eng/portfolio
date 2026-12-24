@@ -10,21 +10,33 @@
 
   const empty = () => ({ items: [], nextId: 1 });
 
-  function add(state, { customer, topic, details, owner }, now = Date.now()) {
+  function check({ customer, topic, details, owner }) {
     const name = String(customer || "").trim();
     const text = String(details || "").trim();
     if (!name) throw new Error("Enter the customer's name or order number.");
     if (!text) throw new Error("Enter what they need.");
-    const item = {
-      id: state.nextId, customer: name, topic: TOPICS.includes(topic) ? topic : "Other", details: text, owner: String(owner || "").trim(),
-      status: "reply", since: now, log: [{ at: now, text: "Enquiry added" }],
-    };
+    return { customer: name, topic: TOPICS.includes(topic) ? topic : "Other", details: text, owner: String(owner || "").trim() };
+  }
+
+  function add(state, values, now = Date.now()) {
+    const item = { id: state.nextId, ...check(values), status: "reply", since: now, log: [{ at: now, text: "Enquiry added" }] };
     return { items: [...state.items, item], nextId: state.nextId + 1 };
   }
 
   function change(state, id, fn) {
     if (!state.items.some((i) => i.id === id)) throw new Error("That enquiry no longer exists.");
     return { ...state, items: state.items.map((i) => (i.id === id ? fn(i) : i)) };
+  }
+
+  // Corrects an enquiry. The customer's waiting time carries on, because they still haven't had a reply.
+  function edit(state, id, values, now = Date.now()) {
+    const next = check(values);
+    return change(state, id, (i) => {
+      const log = [];
+      if (["customer", "topic", "details"].some((k) => next[k] !== i[k])) log.push({ at: now, text: "Details changed" });
+      if (next.owner !== i.owner) log.push({ at: now, text: next.owner ? `Now handled by ${next.owner}` : "Nobody assigned" });
+      return { ...i, ...next, log: [...i.log, ...log] };
+    });
   }
 
   const LOGGED = { reply: "Customer needs a reply", waiting: "We replied", done: "Marked done" };
@@ -72,7 +84,7 @@
     return s;
   }
 
-  const api = { TOPICS, STATUS, empty, add, setStatus, addNote, list, ago, sample };
+  const api = { TOPICS, STATUS, empty, add, edit, setStatus, addNote, list, ago, sample };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   else root.Enquiries = api;
 })(typeof window !== "undefined" ? window : globalThis);
