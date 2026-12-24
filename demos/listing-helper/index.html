@@ -63,7 +63,10 @@
           <label class="field">Delivery<input name="delivery" placeholder="2-3 days"></label>
           <label class="field">Returns<input name="returns" placeholder="Within 7 days, or no returns"></label>
         </div>
-        <label class="field">Brand, if any<input name="brand"></label>
+        <div class="pair">
+          <label class="field">Brand, if any<input name="brand"></label>
+          <label class="field">Price, for the Shopify file only<input name="price" type="number" min="0" step="0.01" inputmode="decimal"></label>
+        </div>
         <label class="field">Anything else buyers should know<textarea name="notes" rows="3"></textarea></label>
       </form>
 
@@ -76,10 +79,11 @@
     <section class="sheet" id="writer" hidden>
       <h2>Your listing</h2>
       <p class="soft">AI writes a draft, then checks it for details you didn't give. It can still miss things, so read it before you post it.</p>
-      <div class="actions"><button class="button" type="button" id="write">Write my listing</button><button class="button plain" type="button" id="copylisting" hidden>Copy listing</button></div>
+      <div class="actions"><button class="button" type="button" id="write">Write my listing</button><button class="button plain" type="button" id="copylisting" hidden>Copy listing</button><button class="button plain" type="button" id="shopify" hidden>Download for Shopify</button></div>
       <p id="status" role="status" style="margin:14px 0 0"></p>
       <ul id="warnings" hidden></ul>
       <pre id="result" style="margin-top:18px" hidden></pre>
+      <p class="small soft" id="shopifynote" style="margin:18px 0 0" hidden>In Shopify, go to Products, then Import. It arrives as a draft, so you can add photos, stock and a price before anyone sees it. If you list several sizes and colours, every combination is included, so delete any you don't have.</p>
     </section>
 
     <section class="sheet">
@@ -94,6 +98,7 @@
 </div>
 <script src="config.js"></script>
 <script src="checks.js"></script>
+<script src="shopify.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

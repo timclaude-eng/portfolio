@@ -54,7 +54,23 @@ test("bad requests are refused without using the AI", async () => {
   assert.equal((await send(JSON.stringify(shirt), { ai, allowed: false })).status, 429);
   assert.equal(ai.calls, 0);
 });
+test("one bad answer or error is retried", async () => {
+  const ai = fakeAi({ title: "" }, good, new Error("busy"), { unsupported: [] });
+  const r = await createListing(ai, shirt);
+  assert.equal(ai.calls, 4);
+  assert.equal(r.title, good.title);
+  assert.equal(r.rewritten, false);
+});
+test("a title with only some colours or sizes is rewritten", async () => {
+  const two = { ...shirt, colours: "White, navy", sizes: "M, L" };
+  const all = { ...good, title: "Linen shirt, white or navy, M or L" };
+  const r = await createListing(fakeAi({ ...good, title: "White linen shirt M" }, { unsupported: [] }, all, { unsupported: [] }), two);
+  assert.equal(r.rewritten, true);
+  assert.deepEqual(r.warnings, []);
+  const none = await createListing(fakeAi({ ...good, title: "Linen shirt" }, { unsupported: [] }), two);
+  assert.equal(none.rewritten, false);
+});
 test("AI failures give a clear message", async () => {
-  assert.equal((await send(JSON.stringify(shirt), { ai: fakeAi(new Error("limit")) })).status, 503);
-  assert.equal((await send(JSON.stringify(shirt), { ai: fakeAi({ title: "" }) })).status, 503);
+  assert.equal((await send(JSON.stringify(shirt), { ai: fakeAi(new Error("limit"), new Error("limit")) })).status, 503);
+  assert.equal((await send(JSON.stringify(shirt), { ai: fakeAi({ title: "" }, { title: "" }) })).status, 503);
 });

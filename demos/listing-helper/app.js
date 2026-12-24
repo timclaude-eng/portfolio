@@ -9,7 +9,7 @@
   };
 
   let busy = false;
-  let written = false;
+  let written = null; // the last AI draft and the answers it was written from
 
   const listing = () => Object.fromEntries(new FormData(form));
 
@@ -70,7 +70,11 @@
     $("copied").textContent = "";
     $("write").disabled = busy || !l.item.trim();
     if (!busy) $("status").textContent = l.item.trim() ? (written ? "You've changed the details since this was written." : "") : "Add the item name first.";
-    // Private browsing can block storage. The app still works, it just won't remember the draft.
+    save(l);
+  }
+
+  // Private browsing can block storage. The app still works, it just won't remember the draft.
+  function save(l) {
     try { localStorage.setItem(KEY, JSON.stringify(l)); } catch (e) { /* not saved */ }
   }
 
@@ -84,7 +88,10 @@
     update();
   }
 
-  form.addEventListener("input", update);
+  form.addEventListener("input", (e) => {
+    if (e.target.name === "price") save(listing()); // the price changes nothing on screen
+    else update();
+  });
   form.addEventListener("focusout", () => setTimeout(() => showChecks(listing()))); // after focus has moved
   form.addEventListener("submit", (e) => e.preventDefault());
   $("example").addEventListener("click", () => { clearResult(); fill(EXAMPLE); });
@@ -102,8 +109,8 @@
   $("copylisting").addEventListener("click", () => copy($("result"), $("status"), "Listing copied."));
 
   function clearResult() {
-    written = false;
-    for (const id of ["result", "warnings", "copylisting"]) $(id).hidden = true;
+    written = null;
+    for (const id of ["result", "warnings", "copylisting", "shopify", "shopifynote"]) $(id).hidden = true;
   }
 
   $("write").addEventListener("click", async () => {
@@ -112,9 +119,10 @@
     $("write").disabled = true;
     $("status").textContent = "Writing and checking your listing...";
     let message;
+    const sent = listing();
     try {
       const res = await fetch(window.LISTING_SERVER, {
-        method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(listing()),
+        method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(sent),
         signal: AbortSignal.timeout(60000),
       });
       const data = await res.json();
@@ -123,8 +131,8 @@
         $("result").textContent = `${data.title}\n\n${data.description}\n\n${data.details.map((d) => `- ${d}`).join("\n")}`;
         $("warnings").replaceChildren(...data.warnings.map((w) => { const li = document.createElement("li"); li.textContent = w; return li; }));
         $("warnings").hidden = !data.warnings.length;
-        $("result").hidden = $("copylisting").hidden = false;
-        written = true;
+        for (const id of ["result", "copylisting", "shopify", "shopifynote"]) $(id).hidden = false;
+        written = { draft: data, listing: sent };
         message = data.warnings.length ? "Check these before you post:"
           : data.rewritten ? "The first draft had a problem, so it was rewritten. The check found nothing wrong with this one."
           : "The check found no made-up details.";
@@ -135,6 +143,17 @@
     busy = false;
     $("write").disabled = !listing().item.trim();
     $("status").textContent = message;
+  });
+
+  $("shopify").addEventListener("click", () => {
+    // The price isn't part of the written listing, so use the latest one.
+    const csv = Shopify.toCsv(written.draft, { ...written.listing, price: listing().price });
+    const url = URL.createObjectURL(new Blob([csv], { type: "text/csv" }));
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `${Shopify.handle(written.draft.title)}.csv`;
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
   });
 
   if (window.LISTING_SERVER) {
