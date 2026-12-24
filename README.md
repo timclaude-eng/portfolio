@@ -1,6 +1,22 @@
 # Portfolio
 
-Working tools for e-commerce, built with AI coding tools. Open `index.html` to view it. There is nothing to install.
+Working tools for online shops and small retailers, built with AI coding tools: https://timclaude-eng.github.io/portfolio/
+
+The pages have nothing to install. Run any project's tests with Node 22 or later by running `node --test` in its folder.
+
+## Listing Helper
+
+`demos/listing-helper` helps people who sell clothes online. It finds missing details, warns about unlikely measurements, writes the listing with AI and creates a file in Shopify's import format.
+
+The AI runs on a Cloudflare Worker in `server`. Each draft is checked by plain code and by a second AI call, then rewritten once if anything isn't supported by the seller's facts.
+
+**Limits:** the checks can still miss a made-up detail, the size limits are starting guesses, and the Shopify file hasn't been tried in a real store.
+
+## Stock Tracker
+
+`demos/stock-tracker` shows a small shop what to reorder and roughly how many days of stock are left. Stock can be sold, received or counted, and changes can be undone.
+
+**Limits:** it saves to one browser on one device. A team would need a shared database and logins.
 
 ## Order Reconciler
 
@@ -14,13 +30,6 @@ Working tools for e-commerce, built with AI coding tools. Open `index.html` to v
 
 In the sample, 100 orders and 87 reported conversions look like a gap of 13. Five double counts and one stray event hide the real number: 19 orders were never tracked.
 
-Run the tests with Node 18 or later:
-
-```
-cd demos/order-reconciler
-node --test
-```
-
 **Limits:** it matches on order ID only, reads CSV files rather than live store data, and its patterns are leads to check, not proof of a cause.
 
-This is a demo project with invented data, built with Claude Code.
+These are demo projects with invented data, built with Claude Code.
