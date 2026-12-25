@@ -1,0 +1,14 @@
+{
+  "name": "shared-stock",
+  "main": "index.js",
+  "compatibility_date": "2026-12-01",
+  "workers_dev": true,
+  "preview_urls": false,
+  // No database id: Cloudflare creates the database on the first deploy and reuses it after that.
+  "d1_databases": [{ "binding": "DB" }],
+  // Per visitor, so one person can't use up the free daily allowance quickly.
+  "ratelimits": [
+    { "name": "NEW_SHOPS", "namespace_id": "1002", "simple": { "limit": 5, "period": 60 } },
+    { "name": "REQUESTS", "namespace_id": "1003", "simple": { "limit": 120, "period": 60 } }
+  ]
+}

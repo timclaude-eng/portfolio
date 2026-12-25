@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Shared Stock</title>
+<link rel="stylesheet" href="../../styles.css">
+<link rel="stylesheet" href="../app.css">
+<style>
+  .choices { display: flex; flex-wrap: wrap; gap: 12px; margin: 24px 0; }
+  .log .who { font-weight: 600; }
+  #invite p { margin: 8px 0 14px; max-width: 62ch; }
+  #startmessage { min-height: 1.6em; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top"><a href="../../index.html">timclaude-eng</a><span>Shared database</span></header>
+  <main>
+    <div id="start" hidden>
+      <h1>One stock list for the whole shop</h1>
+      <p class="lead" id="intro"></p>
+      <div class="choices">
+        <button class="button" type="button" data-role="manager">Try as Maya, the manager</button>
+        <button class="small-button" type="button" data-role="staff">Try as Sam, who works in the shop</button>
+      </div>
+      <p id="startmessage" role="status"></p>
+    </div>
+
+    <div id="shop" hidden>
+      <h1 id="headline"></h1>
+      <p class="lead" id="toorder"></p>
+      <div class="notice"><span id="whoami"></span><button class="small-button" type="button" id="switch"></button></div>
+
+      <section class="sheet" id="recordbox">
+        <h2>What happened?</h2>
+        <form class="fields" id="record" novalidate>
+          <label class="field">Product<select name="productId"></select></label>
+          <label class="field">Change<select name="type"></select></label>
+          <label class="field"><span id="amountlabel">How many</span><input name="amount" type="number" min="0" step="1" inputmode="numeric" value="1"></label>
+          <button class="button">Save</button>
+        </form>
+        <p id="message" role="status"></p>
+      </section>
+
+      <section id="invite">
+        <h2>See it update for two people</h2>
+        <p id="invitetext"></p>
+        <div class="buttons"><a class="small-button" id="other" target="_blank" rel="noopener" style="text-decoration:none"></a><button class="small-button" type="button" id="copy">Copy link for another device</button></div>
+        <p id="copied" role="status"></p>
+      </section>
+
+      <section>
+        <h2>All stock</h2>
+        <ul class="list" id="list"></ul>
+      </section>
+
+      <section id="addbox">
+        <details>
+          <summary>Add a product</summary>
+          <form class="fields" id="add" novalidate>
+            <label class="field">Name<input name="name" maxlength="80"></label>
+            <label class="field">Stock now<input name="quantity" type="number" min="0" step="1" inputmode="numeric"></label>
+            <label class="field">Reorder at<input name="reorderAt" type="number" min="0" step="1" inputmode="numeric"></label>
+            <button class="button">Add</button>
+          </form>
+          <p id="addmessage" role="status" style="margin-top:14px"></p>
+        </details>
+      </section>
+
+      <section>
+        <h2>Latest changes</h2>
+        <ol class="log" id="log"></ol>
+      </section>
+    </div>
+  </main>
+  <footer>Each visitor gets a private sample shop that stops working after 24 hours, so please don't enter real information. The demo has no passwords: anyone with your shop's link can open it. Built with Claude Code.</footer>
+</div>
+<script src="config.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
