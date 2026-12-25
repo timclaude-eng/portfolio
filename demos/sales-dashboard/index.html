@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sales Dashboard</title>
+<link rel="stylesheet" href="../../styles.css">
+<link rel="stylesheet" href="../app.css">
+<style>
+  .bar-row { display: flex; flex-wrap: wrap; gap: 16px 24px; align-items: end; justify-content: space-between; }
+  .bar-row .field select { width: auto; min-width: 200px; }
+  .tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 24px; margin: 28px 0; }
+  .tiles div { border-top: 2px solid var(--ink); padding-top: 10px; }
+  .tiles b { display: block; font-size: 34px; line-height: 1.2; font-weight: 650; }
+  .tiles span { font-size: 15px; color: var(--soft); display: block; }
+  .plot { position: relative; height: 240px; margin: 20px 0 6px 64px; }
+  .plot:focus-visible { outline: 3px solid var(--double); outline-offset: 4px; }
+  .plot .line { position: absolute; left: 0; right: 0; border-top: 1px solid var(--rule); }
+  .plot .line.zero { border-color: var(--soft); }
+  .plot .line span { position: absolute; right: calc(100% + 8px); top: -11px; font-size: 14px; line-height: 22px; color: var(--soft); white-space: nowrap; }
+  .cols { position: absolute; inset: 0; display: flex; }
+  .cols > div { position: relative; flex: 1; min-width: 0; }
+  .cols i { position: absolute; left: 50%; transform: translateX(-50%); width: calc(100% - 2px); max-width: 24px; background: var(--tracked); border-radius: 4px 4px 0 0; }
+  .cols i.down { border-radius: 0 0 4px 4px; background: var(--missing); }
+  .cols .on i { background: var(--ink); }
+  .tip { position: absolute; bottom: calc(100% + 4px); transform: translateX(-50%); background: var(--ink); color: var(--sheet); padding: 6px 10px; font-size: 14px; line-height: 1.4; white-space: nowrap; pointer-events: none; }
+  .dates { display: flex; justify-content: space-between; margin-left: 64px; font-size: 14px; color: var(--soft); }
+  .products { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; font-size: 16px; }
+  .products th, .products td { padding: 10px 0 10px 18px; text-align: right; border-bottom: 1px solid var(--rule); white-space: nowrap; }
+  .products thead th { font-size: 15px; color: var(--soft); font-weight: 400; }
+  .products th:first-child { padding-left: 0; text-align: left; white-space: normal; overflow-wrap: anywhere; width: 45%; }
+  .products .meter { height: 8px; margin-top: 6px; } .meter i { display: block; height: 100%; background: var(--tracked); border-radius: 0 4px 4px 0; }
+  .products .bad { color: var(--missing); font-weight: 700; }
+  .week { display: grid; grid-template-columns: 100px 1fr 90px; gap: 10px 14px; align-items: center; margin-top: 16px; }
+  .week .meter { height: 16px; } .week span:nth-child(3n) { text-align: right; font-variant-numeric: tabular-nums; }
+  .pair { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 40px; }
+  details table { margin-top: 12px; }
+  @media (max-width: 560px) { .products .wide { display: none; } .products th, .products td { padding-left: 12px; } .plot, .dates { margin-left: 54px; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top"><a href="../../index.html">timclaude-eng</a><a href="https://github.com/timclaude-eng/portfolio/tree/main/demos/sales-dashboard">Code</a></header>
+  <main>
+    <h1 id="headline"></h1>
+    <p class="lead" id="lead"></p>
+    <div class="notice"><span id="source"></span>
+      <div class="buttons"><button class="small-button" type="button" id="choose">Use my own file</button><button class="small-button" type="button" id="sample">Download the sample file</button><button class="small-button" type="button" id="reset" hidden>Back to the sample</button></div>
+      <input type="file" id="file" accept=".csv,text/csv" hidden>
+    </div>
+    <p id="message" role="status"></p>
+    <div class="notice" id="order" hidden><label class="field">Dates in this file could be read two ways<select id="monthfirst"><option value="">Day first, like 31/12</option><option value="1">Month first, like 12/31</option></select></label></div>
+    <details id="skipped" hidden><summary></summary><ul class="log"></ul></details>
+
+    <section class="sheet">
+      <div class="bar-row"><h2>Sales over time</h2><label class="field">Show<select id="period"></select></label></div>
+      <div class="tiles" id="tiles"></div>
+      <h3 id="charttitle"></h3>
+      <div class="plot" id="plot" tabindex="0" role="group"><div class="tip" id="tip" role="status" hidden></div></div>
+      <div class="dates" id="dates"></div>
+      <p class="small soft" id="chartnote" style="margin-top:10px"></p>
+      <details><summary>Show these numbers as a table</summary><table class="rows" style="max-width:420px"><thead><tr><th>Dates</th><th>Sales</th></tr></thead><tbody id="numbers"></tbody></table></details>
+    </section>
+
+    <section>
+      <div class="bar-row"><h2>Products</h2><label class="field">Rank by<select id="rank"></select></label></div>
+      <table class="products" style="margin-top:14px"><thead><tr><th>Product</th><th>Sales</th><th class="wide">Units</th><th>Profit</th><th class="wide">Margin</th></tr></thead><tbody id="products"></tbody></table>
+      <div class="actions"><button class="small-button" type="button" id="more" hidden></button></div>
+    </section>
+
+    <div class="pair">
+      <section id="weekbox"><h2>Which days are busiest?</h2><p class="small soft">Average sales for each day of the week.</p><div class="week" id="week"></div></section>
+      <section><h2>What needs a look?</h2><ul class="leads" id="look"></ul></section>
+    </div>
+  </main>
+  <footer>Your file is read in this browser and never uploaded. Discounts, tax, shipping and refunds only count if they're in the file's prices and quantities. Demo with invented sales, built with Claude Code.</footer>
+</div>
+<script src="sales.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

@@ -60,6 +60,21 @@
     </section>
 
     <section class="sheet">
+      <h2>Sales Dashboard</h2>
+      <p>Turns a sales file into answers: what sells best, what makes money and which days are busiest.</p>
+      <table class="sum preview" id="sales"></table>
+      <div class="actions">
+        <a class="button" href="demos/sales-dashboard/">Open the app</a>
+        <a class="button plain" href="https://github.com/timclaude-eng/portfolio/tree/main/demos/sales-dashboard">Read the code</a>
+      </div>
+      <div class="facts">
+        <div><h3>What it does</h3><p>Reads a CSV file from a till or Shopify, compares periods and points out products that lose money or have stopped selling.</p></div>
+        <div><h3>What it doesn't do yet</h3><p>It reads one file at a time and doesn't connect to a till. Profit is sales minus product cost, before rent, wages and other costs.</p></div>
+        <div><h3>How it's built</h3><p>Plain JavaScript with automated tests and invented sample data. Files are never uploaded. Built with Claude Code.</p></div>
+      </div>
+    </section>
+
+    <section class="sheet">
       <h2>Listing Helper</h2>
       <p>Helps people who sell clothes online. It asks for the details buyers need, writes the listing with AI, then checks the draft for anything the seller didn't say.</p>
       <blockquote class="draft">The shirt is used <del>and in good condition</del>.</blockquote>
@@ -96,6 +111,7 @@
 <script src="demos/stock-tracker/stock.js"></script>
 <script src="demos/customer-service/enquiries.js"></script>
 <script src="demos/staff-rota/rota.js"></script>
+<script src="demos/sales-dashboard/sales.js"></script>
 <script src="demos/order-reconciler/reconcile.js"></script>
 <script src="demos/order-reconciler/sample-data.js"></script>
 <script>
@@ -122,6 +138,9 @@
     ...week.days.filter((d) => d.gaps.length).map((d) => [d.name, `Nobody working ${d.gaps[0].join(" to ")}`, true]),
     ...week.totals.map((t) => [t.name, `${t.hours} of ${t.maxHours} hours`, t.over]),
   ]);
+  const pounds = (n) => `£${Math.abs(n).toLocaleString("en-GB", { maximumFractionDigits: 0 })}`;
+  preview("sales", Sales.report(Sales.read(Sales.sampleCsv()).sales, 28).products.slice(0, 6).map((p) =>
+    [p.name, `${pounds(p.sales)} sold, ${pounds(p.profit)} ${p.profit < 0 ? "loss" : "profit"}`, p.profit < 0]));
 </script>
 </body>
 </html>

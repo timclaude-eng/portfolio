@@ -4,6 +4,14 @@ Working tools for online shops and small retailers, built with AI coding tools: 
 
 The pages have nothing to install. Run any project's tests with Node 22 or later by running `node --test` in its folder.
 
+## Sales Dashboard
+
+`demos/sales-dashboard` reads a sales file and shows sales over time, profit by product, the busiest days, and products that lose money or have stopped selling. It accepts simple till exports and Shopify's order export. Files stay in the browser.
+
+Rows it can't read are listed with a reason. If a file's dates could be day first or month first, it asks.
+
+**Limits:** it reads one CSV file at a time, profit only covers product cost, and discounts and refunds only count if they're in the file's prices and quantities. The Shopify format was tested with a made-up file, not a real export.
+
 ## Listing Helper
 
 `demos/listing-helper` helps people who sell clothes online. It finds missing details, warns about unlikely measurements, writes the listing with AI and creates a file in Shopify's import format.
