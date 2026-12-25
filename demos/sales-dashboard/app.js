@@ -162,7 +162,7 @@
     ];
     $("look").replaceChildren(...(look.length ? look : ["Nothing stands out. No product is losing money or has stopped selling."]).map((t) => el("li", t)));
 
-    $("source").textContent = fileName ? `Showing ${fileName}: ${count(data.sales.length)} rows.` : "You're looking at invented sample sales.";
+    $("source").textContent = fileName ? `Showing ${fileName}: ${count(data.sales.length)} ${data.sales.length === 1 ? "row" : "rows"}.` : "You're looking at invented sample sales.";
     $("reset").hidden = !fileName;
     $("order").hidden = data.dateOrder !== "unsure";
     $("skipped").hidden = !data.skipped.length;

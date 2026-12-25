@@ -28,9 +28,11 @@ The AI runs on a Cloudflare Worker in `server`. Each draft is checked by plain c
 
 ## Shared Stock
 
+**Not online yet:** the code and tests are finished, but the server hasn't been deployed.
+
 `demos/shared-stock` is the Stock Tracker for a whole team. Everyone sees the same numbers, managers can do more than staff, and every change shows who made it.
 
-It runs on a Cloudflare Worker with a D1 (SQLite) database in `server`. The server checks the role on every request. Each change writes its history row and updates the stock in one transaction, so two people can't both sell the last item. Its tests need Node 22.13 or later.
+It's built for a Cloudflare Worker with a D1 (SQLite) database in `server`. The server checks the role on every request. Each change writes its history row and updates the stock in one transaction, so two people can't both sell the last item. Its tests need Node 22.13 or later.
 
 **Limits:** each visitor gets a private sample shop that expires after 24 hours. Sign-in is one click with no password, so a real shop would need proper accounts. Other people's changes take up to about 5 seconds to appear.
 
