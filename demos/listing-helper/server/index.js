@@ -1,7 +1,10 @@
 // Cloudflare Worker: writes a listing, checks it for made-up details, and rewrites it once if needed.
+// It also answers Enquiry Helper at /enquiry. See enquiry.js.
 import Listing from "../checks.js";
+import Enquiry from "../../enquiry-helper/enquiry.js";
+import { ask } from "./ai.js";
+import { readEnquiry } from "./enquiry.js";
 
-const MODEL = "@cf/meta/llama-3.3-70b-instruct-fp8-fast";
 const ORIGINS = ["https://timclaude-eng.github.io", "http://localhost:8765"];
 const FIELDS = ["item", "type", "chest", "waist", "length", "fabric", "fit", "colours", "sizes", "condition", "flaws", "delivery", "returns", "brand", "notes"];
 const MAX_TITLE = 60;
@@ -37,30 +40,6 @@ const REVIEW = {
   properties: { unsupported: { type: "array", items: { type: "string" } } },
   required: ["unsupported"],
 };
-
-// The AI sometimes fails or answers in the wrong shape, then works on a second try.
-async function ask(ai, system, user, schema, isValid) {
-  for (let attempt = 1; ; attempt++) {
-    try {
-      const answer = await askOnce(ai, system, user, schema);
-      if (!isValid(answer)) throw new Error("The AI returned an incomplete answer");
-      return answer;
-    } catch (err) {
-      if (attempt === 2) throw err;
-      console.warn("Trying again:", err.message);
-    }
-  }
-}
-
-async function askOnce(ai, system, user, schema) {
-  const result = await ai.run(MODEL, {
-    messages: [{ role: "system", content: system }, { role: "user", content: user }],
-    response_format: { type: "json_schema", json_schema: schema },
-    max_tokens: 500,
-    temperature: 0.2,
-  });
-  return typeof result.response === "string" ? JSON.parse(result.response) : result.response;
-}
 
 async function write(ai, facts, problems) {
   const fix = problems ? `\n\nAn earlier draft had these problems. Avoid them:\n${problems.map((p) => `- ${p}`).join("\n")}` : "";
@@ -123,11 +102,24 @@ export default {
     if (request.method !== "POST") return reply(405, { error: "Use POST." });
 
     const { success } = await env.LIMITER.limit({ key: request.headers.get("CF-Connecting-IP") || "unknown" });
-    if (!success) return reply(429, { error: "That's a lot of listings at once. Wait a minute, then try again." });
+    if (!success) return reply(429, { error: "That's a lot of requests at once. Wait a minute, then try again." });
 
     let input;
     try { input = await request.json(); } catch { input = null; }
-    if (!input || typeof input !== "object") return reply(400, { error: "The listing couldn't be read." });
+    if (!input || typeof input !== "object") return reply(400, { error: "The request couldn't be read." });
+
+    if (new URL(request.url).pathname === "/enquiry") {
+      const message = typeof input.message === "string" ? input.message.trim() : "";
+      if (!message) return reply(400, { error: "Add a message first." });
+      if (message.length > Enquiry.MAX_MESSAGE) return reply(400, { error: `Keep the message under ${Enquiry.MAX_MESSAGE} characters.` });
+      try {
+        return reply(200, await readEnquiry(env.AI, message));
+      } catch (err) {
+        console.error(err);
+        return reply(503, { error: "The AI didn't give a usable answer, so a person needs to read this one. If this keeps happening, the free daily limit may be used up." });
+      }
+    }
+
     const listing = Object.fromEntries(FIELDS.map((f) => [f, String(input[f] ?? "").slice(0, 300)]));
     if (!listing.item.trim()) return reply(400, { error: "Add the item name first." });
 

@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Enquiry Helper</title>
+<link rel="stylesheet" href="../../styles.css">
+<link rel="stylesheet" href="../app.css">
+<style>
+  .cols { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); gap: 32px; align-items: start; margin: 36px 0; }
+  .cols section { margin: 0; }
+  .samples { margin: 0 0 18px; }
+  .small-button[aria-pressed=true] { background: var(--ink); color: var(--sheet); border-color: var(--ink); }
+  .details { width: 100%; border-collapse: collapse; margin: 0 0 26px; }
+  .details th { text-align: left; font-weight: 400; color: var(--soft); width: 7.5em; padding: 9px 12px 9px 0; vertical-align: top; }
+  .details td { padding: 9px 0; overflow-wrap: anywhere; }
+  .details tr { border-bottom: 1px solid var(--rule); }
+  .details .none { color: var(--soft); }
+  .details .high { color: var(--missing); font-weight: 650; }
+  .details q { display: block; font-size: 15px; font-weight: 400; color: var(--soft); }
+  .warnings { margin: 14px 0 0; padding-left: 20px; color: var(--missing); overflow-wrap: anywhere; }
+  @media (max-width: 760px) { .cols { grid-template-columns: minmax(0, 1fr); } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top"><a href="../../index.html">timclaude-eng</a><span>First version</span></header>
+  <main>
+    <h1>What does this customer need?</h1>
+    <p class="lead">Paste a message to pull out the details and draft a reply. You check the reply before anyone sees it.</p>
+
+    <div class="cols">
+      <section aria-label="Message">
+        <p id="samplelabel" class="soft">Try a sample, or write your own.</p>
+        <div class="buttons samples" id="samples" role="group" aria-labelledby="samplelabel"></div>
+        <form id="form">
+          <label class="field">Customer's message<textarea id="message-in" rows="9" maxlength="2000"></textarea></label>
+          <div class="actions"><button class="button" id="read">Read the message</button></div>
+        </form>
+        <p id="status" role="status" style="margin:14px 0 0"></p>
+      </section>
+
+      <section class="sheet" id="result" aria-label="Result">
+        <p class="soft" id="empty" style="margin:0">The details and a draft reply will appear here.</p>
+        <div id="filled" hidden>
+          <h2 id="wants"></h2>
+          <table class="details" id="details"></table>
+          <div id="draft">
+            <label class="field">Draft reply<textarea id="reply" rows="9"></textarea></label>
+            <ul class="warnings" id="warnings"></ul>
+            <div class="actions"><button class="button" type="button" id="copy">Copy reply</button></div>
+            <p id="copied" role="status" style="margin:12px 0 0"></p>
+          </div>
+          <p class="small soft" id="checked" style="margin:18px 0 0"></p>
+        </div>
+      </section>
+    </div>
+  </main>
+  <footer>Don't paste real customer details. Messages are sent to Cloudflare's AI when you choose Read the message, and this page doesn't save them. Nothing is sent to the customer. Invented samples. Built with Claude Code.</footer>
+</div>
+<script src="config.js"></script>
+<script src="enquiry.js"></script>
+<script src="samples.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

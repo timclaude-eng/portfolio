@@ -8,7 +8,7 @@ const good = { title: "White linen shirt", description: "A white linen shirt. Th
 const fakeAi = (...answers) => ({ calls: 0, async run() { const a = answers[this.calls++]; if (a instanceof Error) throw a; return { response: a }; } });
 const send = (body, { ai = fakeAi(good, { unsupported: [] }), allowed = true, origin = "https://timclaude-eng.github.io", method = "POST" } = {}) =>
   worker.fetch(
-    { method, headers: new Headers({ Origin: origin }), json: async () => JSON.parse(body) },
+    { url: "https://server.test/", method, headers: new Headers({ Origin: origin }), json: async () => JSON.parse(body) },
     { AI: ai, LIMITER: { limit: async () => ({ success: allowed }) } });
 
 test("a clean draft takes two AI calls", async () => {
