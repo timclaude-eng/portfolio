@@ -82,7 +82,7 @@
       urgency = "Normal";
     }
     if (urgency === "Normal") reason = "";
-    return { name, budget, urgency, reason, topic: answer.topic, wants: capital(text(answer.wants)), nextStep: answer.nextStep, removed };
+    return { name, budget, urgency, reason, topic: answer.topic, wants: capital(text(answer.wants).replace(/^to /i, "")), nextStep: answer.nextStep, removed };
   }
 
   const api = { MAX_MESSAGE, TOPICS, URGENCY, NEXT_STEPS, contact, numbers, layOut, replyProblems, isComplete, trust };

@@ -17,6 +17,7 @@ test("details that are in the message are kept", () => {
   const r = Enquiry.trust(bakery, answer);
   assert.equal(r.name, "Hannah");
   assert.equal(r.budget, "£2,000");
+  assert.equal(Enquiry.trust(bakery, { ...answer, wants: "to order a website" }).wants, "Order a website");
   assert.deepEqual(r.removed, []);
 });
 test("an invented name or budget is removed", () => {
