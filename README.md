@@ -16,7 +16,7 @@ Rows it can't read are listed with a reason. If a file's dates could be day firs
 
 `demos/enquiry-helper` reads a customer's message, pulls out the details and drafts a reply for a person to check. Nothing is sent automatically.
 
-The AI's answer isn't trusted as it is. Plain code removes a name or budget that isn't in the message, and only accepts "urgent" if the AI can quote the words that show it. Replies that promise something or use a number the customer didn't are rewritten once, then flagged. If the AI is down, the message goes to a person with any contact details already found.
+The AI's answer isn't trusted as it is. Plain code removes a name or budget that isn't in the message, and asks staff to check if the AI says "urgent" without quoting the words that show it. Replies that promise something or use a number the customer didn't are rewritten once, then flagged. If the AI is down, the message goes to a person with any contact details already found.
 
 It shares Listing Helper's Cloudflare Worker, in `demos/listing-helper/server/enquiry.js`. `samples.js` has 10 invented messages with expected answers for measuring the AI.
 

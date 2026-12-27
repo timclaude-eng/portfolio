@@ -53,6 +53,7 @@
     const notes = [];
     if (r.rewritten) notes.push("The first draft broke a rule, such as promising something, so it was rewritten.");
     if (r.removed.length) notes.push(`Removed because the message doesn't back it up: ${r.removed.join("; ")}.`);
+    if (r.checkUrgency) notes.push("The AI marked this urgent without quoting why, so check the message.");
     $("checked").textContent = notes.join(" ") || "The checks found no invented numbers or promises. They can miss things, so read the reply before you send it.";
     $("empty").hidden = true;
     $("filled").hidden = false;

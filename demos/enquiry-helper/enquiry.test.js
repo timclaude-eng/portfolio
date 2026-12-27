@@ -34,14 +34,15 @@ test("'not given' and 'none' mean empty, without a note", () => {
   assert.equal(r.name + r.budget, "");
   assert.deepEqual(r.removed, []);
 });
-test("high urgency needs a quote from the message", () => {
+test("high urgency without a real quote is kept, but marked to check", () => {
   const late = Samples.SAMPLES[1].message;
   const good = Enquiry.trust(late, { ...answer, urgency: "High", reason: '"birthday present for tomorrow morning"' });
   assert.equal(good.urgency, "High");
   assert.equal(good.reason, "birthday present for tomorrow morning");
+  assert.equal(good.checkUrgency, false);
   const bad = Enquiry.trust(late, { ...answer, urgency: "High", reason: "the customer sounds angry" });
-  assert.equal(bad.urgency, "Normal");
-  assert.equal(Enquiry.trust(late, { ...answer, urgency: "High", reason: "" }).urgency, "Normal");
+  assert.deepEqual([bad.urgency, bad.reason, bad.checkUrgency], ["High", "", true]);
+  assert.equal(Enquiry.trust(late, answer).checkUrgency, false);
 });
 test("promises in a reply are caught", () => {
   for (const bad of [
@@ -68,6 +69,7 @@ test("a very long reply is caught", () => {
 test("the greeting and sign-off get their own lines", () => {
   assert.equal(Enquiry.layOut("Hi Leo, thank you for writing. We'll look into it. [Your name]"), "Hi Leo,\n\nThank you for writing. We'll look into it.\n\n[Your name]");
   assert.equal(Enquiry.layOut("Dear Leo,\n\nThanks.\n\n[Your name]"), "Dear Leo,\n\nThanks.\n\n[Your name]");
+  assert.equal(Enquiry.layOut("Hi J. Novak, thanks."), "Hi J. Novak,\n\nThanks.");
   assert.equal(Enquiry.layOut("Sorry about the zip, and thanks."), "Sorry about the zip, and thanks.");
 });
 test("finds email and phone without AI", () => {

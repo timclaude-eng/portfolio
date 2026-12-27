@@ -57,7 +57,7 @@
 
   // Puts the greeting and the sign-off on their own lines, because the AI often runs them together.
   const layOut = (reply) => text(reply)
-    .replace(/^((?:Hi|Hello|Dear)\b[^,.!?\n]{0,40},)\s*(\S)/i, (_, greeting, first) => `${greeting}\n\n${first.toUpperCase()}`)
+    .replace(/^((?:Hi|Hello|Dear)\b[^,!?\n]{0,40},)\s*(\S)/i, (_, greeting, first) => `${greeting}\n\n${first.toUpperCase()}`)
     .replace(/\s*\[Your name\]$/i, "\n\n[Your name]");
 
   const isComplete = (a) => Boolean(a) && typeof a === "object" && text(a.wants) !== "" && text(a.reply) !== ""
@@ -74,15 +74,13 @@
     let budget = none(answer.budget) ? "" : text(answer.budget);
     if (budget && (!numbers(budget).length || newNumbers(message, budget).length)) { removed.push(`the budget "${budget}"`); budget = ""; }
 
-    // Urgent only counts if the AI can quote the words that make it urgent.
-    let urgency = answer.urgency;
+    // The AI should quote the words that make a message urgent. If it can't, the message stays urgent,
+    // because missing an urgent customer is worse than checking one who can wait.
+    const urgency = answer.urgency;
     let reason = none(answer.reason) ? "" : text(answer.reason).replace(/^["']+|["']+$/g, "");
-    if (urgency === "High" && !includes(message, reason)) {
-      removed.push("the high urgency, because no words in the message were given for it");
-      urgency = "Normal";
-    }
-    if (urgency === "Normal") reason = "";
-    return { name, budget, urgency, reason, topic: answer.topic, wants: capital(text(answer.wants).replace(/^to /i, "")), nextStep: answer.nextStep, removed };
+    if (urgency === "Normal" || !includes(message, reason)) reason = "";
+    const checkUrgency = urgency === "High" && !reason;
+    return { name, budget, urgency, reason, checkUrgency, topic: answer.topic, wants: capital(text(answer.wants).replace(/^to /i, "")), nextStep: answer.nextStep, removed };
   }
 
   const api = { MAX_MESSAGE, TOPICS, URGENCY, NEXT_STEPS, contact, numbers, layOut, replyProblems, isComplete, trust };
