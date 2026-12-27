@@ -64,6 +64,11 @@ test("numbers that aren't in the message are caught", () => {
 test("a very long reply is caught", () => {
   assert.equal(problems("word ".repeat(131)), 1);
 });
+test("the greeting and sign-off get their own lines", () => {
+  assert.equal(Enquiry.layOut("Hi Leo, thank you for writing. We'll look into it. [Your name]"), "Hi Leo,\n\nThank you for writing. We'll look into it.\n\n[Your name]");
+  assert.equal(Enquiry.layOut("Dear Leo,\n\nThanks.\n\n[Your name]"), "Dear Leo,\n\nThanks.\n\n[Your name]");
+  assert.equal(Enquiry.layOut("Sorry about the zip, and thanks."), "Sorry about the zip, and thanks.");
+});
 test("finds email and phone without AI", () => {
   assert.deepEqual(Enquiry.contact("Email me at jo.b@example.com. Or +44 7700 900123."), { email: "jo.b@example.com", phone: "+44 7700 900123" });
   assert.deepEqual(Enquiry.contact("Order 4471 from 2026-01-05"), { email: "", phone: "" });

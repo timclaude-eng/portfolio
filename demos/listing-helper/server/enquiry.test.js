@@ -5,7 +5,7 @@ import worker from "./index.js";
 import { readEnquiry } from "./enquiry.js";
 
 const message = "The mug I ordered was chipped. Can I get a refund? Leo";
-const good = { name: "Leo", wants: "A refund for a chipped mug", budget: "", topic: "Refund or complaint", urgency: "Normal", reason: "", nextStep: "Pass to a manager", reply: "Hi Leo, I'm sorry about the mug. A colleague will look into this." };
+const good = { name: "Leo", wants: "A refund for a chipped mug", budget: "", topic: "Refund or complaint", urgency: "Normal", reason: "", nextStep: "Pass to a manager", reply: "Hi Leo,\n\nI'm sorry about the mug. A colleague will look into this." };
 const fakeAi = (...answers) => ({ calls: 0, async run() { const a = answers[this.calls++]; if (a instanceof Error) throw a; return { response: a }; } });
 const send = (body, { ai = fakeAi(good), allowed = true } = {}) =>
   worker.fetch(

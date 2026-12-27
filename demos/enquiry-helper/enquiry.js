@@ -53,6 +53,13 @@
     return problems;
   }
 
+  const capital = (s) => s.charAt(0).toUpperCase() + s.slice(1);
+
+  // Puts the greeting and the sign-off on their own lines, because the AI often runs them together.
+  const layOut = (reply) => text(reply)
+    .replace(/^((?:Hi|Hello|Dear)\b[^,.!?\n]{0,40},)\s*(\S)/i, (_, greeting, first) => `${greeting}\n\n${first.toUpperCase()}`)
+    .replace(/\s*\[Your name\]$/i, "\n\n[Your name]");
+
   const isComplete = (a) => Boolean(a) && typeof a === "object" && text(a.wants) !== "" && text(a.reply) !== ""
     && TOPICS.includes(a.topic) && URGENCY.includes(a.urgency) && NEXT_STEPS.includes(a.nextStep);
 
@@ -75,10 +82,10 @@
       urgency = "Normal";
     }
     if (urgency === "Normal") reason = "";
-    return { name, budget, urgency, reason, topic: answer.topic, wants: text(answer.wants), nextStep: answer.nextStep, removed };
+    return { name, budget, urgency, reason, topic: answer.topic, wants: capital(text(answer.wants)), nextStep: answer.nextStep, removed };
   }
 
-  const api = { MAX_MESSAGE, TOPICS, URGENCY, NEXT_STEPS, contact, numbers, replyProblems, isComplete, trust };
+  const api = { MAX_MESSAGE, TOPICS, URGENCY, NEXT_STEPS, contact, numbers, layOut, replyProblems, isComplete, trust };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   else root.Enquiry = api;
 })(typeof window !== "undefined" ? window : globalThis);
